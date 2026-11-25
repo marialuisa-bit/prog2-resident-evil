@@ -1,0 +1,30 @@
+# Resident Evil – Trabalho Prático de Prog2 (2026/2)
+
+Jogo em C com raylib: um entregador de suprimentos médicos numa cidade
+tomada por zumbis.
+
+## Integrantes
+* Maria Luisa Gomes de Almeida Saturnino - 126033640
+* Miguel Pereira de Azevedo - 126107805
+* Pedro Lucas Dias de Oliveira - 126033975
+* Thales Aragão Campos - 126249843
+* Yago da Silva Pedro - 126177868
+
+## Dependências
+- Compilador C (gcc)
+- raylib (versão X) – como instalar no Linux/Windows/macOS
+
+## Compilação
+
+## Execução
+
+## Controles
+- Setas / WASD: mover (prioridade com várias teclas: ex. cima > baixo > esquerda > direita)
+- ESPAÇO: coletar / entregar
+- TAB: abrir menu
+- Menu: N novo jogo, C carregar, S salvar, Q sair, V voltar
+
+## Organização dos arquivos
+* Arquivo - Responsabilidade
+
+## Formato do mapa e do save
