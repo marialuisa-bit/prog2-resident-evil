@@ -1,0 +1,29 @@
+CC      = gcc
+CFLAGS  = -Wall -Wextra -std=c99 -g -Isrc -MMD -MP
+TARGET  = resident_evil
+SRC     = $(wildcard src/*.c)
+OBJ     = $(SRC:.c=.o)
+
+ifeq ($(OS),Windows_NT)
+    TARGET  := $(TARGET).exe
+    RAYLIB_PATH ?= C:/raylib/raylib
+    CFLAGS  += -I$(RAYLIB_PATH)/src
+    LDFLAGS = -L$(RAYLIB_PATH)/src
+    LIBS    = -lraylib -lopengl32 -lgdi32 -lwinmm
+else
+    LDFLAGS =
+    LIBS    = -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+endif
+
+all: $(TARGET)
+
+$(TARGET): $(OBJ)
+	$(CC) $(OBJ) -o $(TARGET) $(LDFLAGS) $(LIBS)
+
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+-include $(OBJ:.o=.d)
+
+clean:
+	rm -f src/*.o src/*.d $(TARGET) teste_jogo teste_jogo.exe teste_carregar teste_carregar.exe teste_save.bin

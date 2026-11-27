@@ -12,11 +12,18 @@ tomada por zumbis.
 
 ## Dependências
 - Compilador C (gcc)
-- raylib (versão X) – como instalar no Linux/Windows/macOS
+- raylib (versão 6.2) – como instalar no Linux/Windows/macOS
 
 ## Compilação
+Pré-requisito: raylib instalada (no Windows, instalador oficial em C:\raylib).
+Use o terminal do w64devkit (Windows) ou o terminal comum (Linux) na pasta do projeto:
+
+    make
 
 ## Execução
+    ./resident_evil.exe      (Windows)
+    ./resident_evil          (Linux)
+Os arquivos mapa1.txt, mapa2.txt... devem estar na pasta de onde o jogo é executado.
 
 ## Controles
 - Setas / WASD: mover (prioridade com várias teclas: ex. cima > baixo > esquerda > direita)
