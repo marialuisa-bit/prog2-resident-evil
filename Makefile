@@ -25,5 +25,10 @@ $(TARGET): $(OBJ)
 
 -include $(OBJ:.o=.d)
 
+# Testes das partes sem grafico (nao precisam da raylib). Rodar na raiz do projeto.
+teste:
+	$(CC) $(CFLAGS) src/jogo.c testes/stub_mapa.c testes/teste_jogo.c -o teste_jogo
+	./teste_jogo
+
 clean:
 	rm -f src/*.o src/*.d $(TARGET) teste_jogo teste_jogo.exe teste_carregar teste_carregar.exe teste_save.bin
