@@ -32,6 +32,18 @@ Os arquivos mapa1.txt, mapa2.txt... devem estar na pasta de onde o jogo é execu
 - Menu: N novo jogo, C carregar, S salvar, Q sair, V voltar
 
 ## Organização dos arquivos
-* Arquivo - Responsabilidade
+* jogo.c - Maria Luisa
+* jogo.h - Maria Luisa
+* main.c - Maria Luisa
+* mapa.c - Maria Luisa
+* mapa.h - Maria Luisa
+* save.h - Maria Luisa
+* tipos.h - Maria Luisa
+
 
 ## Formato do mapa e do save
+
+## Testes
+    make teste
+Roda os testes das partes sem gráfico (ciclo de vida da partida, carregamento do save).
+Deve ser executado na raiz do projeto, onde estão os mapas.
