@@ -29,6 +29,8 @@ $(TARGET): $(OBJ)
 teste:
 	$(CC) $(CFLAGS) src/jogo.c testes/stub_mapa.c testes/teste_jogo.c -o teste_jogo
 	./teste_jogo
+	$(CC) $(CFLAGS) src/jogo.c src/carregar.c testes/stub_mapa.c testes/teste_carregar.c -o teste_carregar
+	./teste_carregar
 
 clean:
 	rm -f src/*.o src/*.d $(TARGET) teste_jogo teste_jogo.exe teste_carregar teste_carregar.exe teste_save.bin
