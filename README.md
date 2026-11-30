@@ -32,6 +32,8 @@ Os arquivos mapa1.txt, mapa2.txt... devem estar na pasta de onde o jogo é execu
 - Menu: N novo jogo, C carregar, S salvar, Q sair, V voltar
 
 ## Organização dos arquivos
+* fase.c - Yago Pedro
+* fase.h - Yago Pedro
 * jogo.c - Maria Luisa
 * jogo.h - Maria Luisa
 * main.c - Maria Luisa
@@ -45,5 +47,5 @@ Os arquivos mapa1.txt, mapa2.txt... devem estar na pasta de onde o jogo é execu
 
 ## Testes
     make teste
-Roda os testes das partes sem gráfico (ciclo de vida da partida, carregamento do save).
+Roda os testes das partes sem gráfico (ciclo de vida da partida, carregamento do save, cronômetro e conclusão de fase).
 Deve ser executado na raiz do projeto, onde estão os mapas.

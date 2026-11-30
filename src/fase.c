@@ -1,0 +1,125 @@
+// yago
+
+#include <math.h>
+#include <stddef.h>
+
+#include "fase.h"
+#include "jogo.h"
+
+/* Helper interno: garante que linha e coluna estao dentro da matriz do mapa
+   antes de indexar j->mapa (spec 2.17: nao usar posicoes fora dos limites). */
+static bool posicao_dentro_limites(Pos p)
+{
+    return p.linha >= 0 && p.linha < LINHAS &&
+           p.coluna >= 0 && p.coluna < COLUNAS;
+}
+
+int fase_segundos_exibidos(const Jogo *j)
+{
+    if (j == NULL || j->tempo_restante <= 0.0f) {
+        return 0;
+    }
+    return (int)ceilf(j->tempo_restante);
+}
+
+int fase_kits_pendentes(const Jogo *j)
+{
+    if (j == NULL || j->kits == NULL || j->qtd_kits <= 0) {
+        return 0;
+    }
+
+    int pendentes = 0;
+    for (int i = 0; i < j->qtd_kits; i++) {
+        if (j->kits[i].estado != KIT_ENTREGUE) {
+            pendentes++;
+        }
+    }
+    return pendentes;
+}
+
+bool fase_saida_liberada(const Jogo *j)
+{
+    if (j == NULL || j->kits == NULL || j->qtd_kits <= 0) {
+        return false;
+    }
+    return fase_kits_pendentes(j) == 0 && j->entregador.qtd_pilha == 0;
+}
+
+int fase_pontos_por_tempo(float tempo_restante)
+{
+    if (tempo_restante <= 0.0f) {
+        return 0;
+    }
+    return (int)ceilf(tempo_restante);
+}
+
+bool fase_atualizar_cronometro(Jogo *j, float dt)
+{
+    if (j == NULL || !j->ativo) {
+        return false;
+    }
+
+    if (dt > 0.0f) {
+        j->tempo_restante -= dt;
+    }
+
+    if (j->tempo_restante <= 0.0f) {
+        j->tempo_restante = 0.0f;
+        return true;
+    }
+    return false;
+}
+
+EventoFase fase_prioridade_eventos(Jogo *j, float dt, bool houve_contato_zumbi)
+{
+    if (j == NULL || !j->ativo) {
+        return EVENTO_NENHUM;
+    }
+
+    /* 1a prioridade: esgotamento do tempo (spec 2.14).
+       Se o tempo zerou, encerra a atualizacao deste frame imediatamente. */
+    if (fase_atualizar_cronometro(j, dt)) {
+        return EVENTO_TEMPO_ESGOTADO;
+    }
+
+    /* 2a prioridade: contato com zumbi (spec 2.11 e 2.14).
+       Se houve contato, encerra a atualizacao antes de interacao e evacuacao. */
+    if (houve_contato_zumbi) {
+        return EVENTO_COLISAO_ZUMBI;
+    }
+
+    return EVENTO_NENHUM;
+}
+
+EventoFase fase_verificar_evacuacao(Jogo *j)
+{
+    if (j == NULL || !j->ativo || j->mapa == NULL) {
+        return EVENTO_NENHUM;
+    }
+
+    if (j->tempo_restante <= 0.0f || !fase_saida_liberada(j)) {
+        return EVENTO_NENHUM;
+    }
+
+    Pos p = j->entregador.pos;
+    if (!posicao_dentro_limites(p) || j->mapa[p.linha][p.coluna] != CEL_SAIDA) {
+        return EVENTO_NENHUM;
+    }
+
+    int bonus = fase_pontos_por_tempo(j->tempo_restante);
+    j->pontos += bonus;
+
+    ResultadoFase r = jogo_proxima_fase(j);
+    if (r == FASE_OK) {
+        jogo_definir_mensagem(j, "Fase concluida!");
+        return EVENTO_FASE_CONCLUIDA;
+    }
+    if (r == FASE_SEM_ARQUIVO) {
+        j->ativo = false;
+        jogo_definir_mensagem(j, "Vitoria! Todos os mapas concluidos");
+        return EVENTO_VITORIA;
+    }
+
+    j->pontos -= bonus;
+    return EVENTO_ERRO_MAPA;
+}
