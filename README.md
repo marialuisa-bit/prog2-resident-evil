@@ -25,6 +25,19 @@ Use o terminal do w64devkit (Windows) ou o terminal comum (Linux) na pasta do pr
     ./resident_evil          (Linux)
 Os arquivos mapa1.txt, mapa2.txt... devem estar na pasta de onde o jogo é executado.
 
+## Tela do jogo
+Grade de 20x40 blocos de 40 px, com HUD de 80 px embaixo (janela de 1600x880).
+- Paredes: blocos azul-escuros.
+- Entregador: círculo amarelo P. Zumbis: círculos verdes Z.
+- Kits: quadrados pequenos a/b/c. Abrigos: quadrados grandes A/B/C (azul, laranja e roxo).
+- Portões: quadrado claro D quando abertos, grade vermelha quando fechados.
+- Saída S: cinza quando bloqueada, verde quando liberada.
+- Abrigo ou saída ocupados ganham contorno vermelho.
+- HUD: vidas, pontos, fase, tempo, kits pendentes, avisos, carga (da base para o topo,
+  com o topo em amarelo) e estado dos portões.
+
+Estado atual: o programa carrega o mapa1.txt e desenha a tela, ainda sem o laço do jogo.
+
 ## Controles
 - Setas / WASD: mover (prioridade com várias teclas: ex. cima > baixo > esquerda > direita)
 - ESPAÇO: coletar / entregar
@@ -32,6 +45,7 @@ Os arquivos mapa1.txt, mapa2.txt... devem estar na pasta de onde o jogo é execu
 - Menu: N novo jogo, C carregar, S salvar, Q sair, V voltar
 
 ## Organização dos arquivos
+* carregar.c - Maria Luisa
 * fase.c - Yago Pedro
 * fase.h - Yago Pedro
 * jogo.c - Maria Luisa
@@ -39,11 +53,18 @@ Os arquivos mapa1.txt, mapa2.txt... devem estar na pasta de onde o jogo é execu
 * main.c - Maria Luisa
 * mapa.c - Maria Luisa
 * mapa.h - Maria Luisa
+* render.c - Pedro Lucas
+* render.h - Pedro Lucas
 * save.h - Maria Luisa
 * tipos.h - Maria Luisa
 
 
 ## Formato do mapa e do save
+Mapa (mapa1.txt, mapa2.txt, ...): a primeira linha é o tempo limite em segundos, seguida de
+20 linhas de 40 caracteres: espaço (piso), # (parede), P (entregador), Z (zumbi),
+a/b/c (kits), A/B/C (abrigos), D (portão) e S (saída).
+
+Save (save.bin): binário com assinatura e versão; a ordem dos dados está descrita em src/save.h.
 
 ## Testes
     make teste
