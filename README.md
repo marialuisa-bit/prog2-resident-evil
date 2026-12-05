@@ -41,11 +41,13 @@ Os arquivos mapa1.txt, mapa2.txt... devem estar na pasta de onde o jogo é execu
 * mapa.h - Maria Luisa
 * save.h - Maria Luisa
 * tipos.h - Maria Luisa
+* zumbi.c - Yago Pedro
+* zumbi.h - Yago Pedro
 
 
 ## Formato do mapa e do save
 
 ## Testes
     make teste
-Roda os testes das partes sem gráfico (ciclo de vida da partida, carregamento do save, cronômetro e conclusão de fase).
+Roda os testes das partes sem gráfico (ciclo de vida da partida, carregamento do save, cronômetro, conclusão de fase e movimento dos zumbis).
 Deve ser executado na raiz do projeto, onde estão os mapas.

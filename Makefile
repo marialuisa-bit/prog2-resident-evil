@@ -27,12 +27,14 @@ $(TARGET): $(OBJ)
 
 # Testes das partes sem grafico (nao precisam da raylib). Rodar na raiz do projeto.
 teste:
-	$(CC) $(CFLAGS) src/jogo.c testes/stub_mapa.c testes/teste_jogo.c -o teste_jogo
+	$(CC) $(CFLAGS) src/jogo.c src/zumbi.c testes/stub_mapa.c testes/teste_jogo.c -o teste_jogo
 	./teste_jogo
-	$(CC) $(CFLAGS) src/jogo.c src/carregar.c testes/stub_mapa.c testes/teste_carregar.c -o teste_carregar
+	$(CC) $(CFLAGS) src/jogo.c src/zumbi.c src/carregar.c testes/stub_mapa.c testes/teste_carregar.c -o teste_carregar
 	./teste_carregar
-	$(CC) $(CFLAGS) src/jogo.c src/mapa.c src/fase.c testes/teste_fase.c -o teste_fase -lm
+	$(CC) $(CFLAGS) src/jogo.c src/zumbi.c src/mapa.c src/fase.c testes/teste_fase.c -o teste_fase -lm
 	./teste_fase
+	$(CC) $(CFLAGS) src/jogo.c src/zumbi.c src/mapa.c testes/teste_zumbi.c -o teste_zumbi
+	./teste_zumbi
 
 clean:
-	rm -f src/*.o src/*.d *.d $(TARGET) teste_jogo teste_jogo.exe teste_carregar teste_carregar.exe teste_fase teste_fase.exe teste_save.bin
+	rm -f src/*.o src/*.d *.d $(TARGET) teste_jogo teste_jogo.exe teste_carregar teste_carregar.exe teste_fase teste_fase.exe teste_zumbi teste_zumbi.exe teste_save.bin

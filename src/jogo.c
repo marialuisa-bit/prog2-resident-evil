@@ -6,6 +6,7 @@
 
 #include "jogo.h"
 #include "mapa.h"
+#include "zumbi.h"
 
 void jogo_inicializar(Jogo *j)
 {
@@ -99,6 +100,8 @@ ResultadoFase jogo_carregar_fase(Jogo *j, int numero)
     j->entregador.pos_anterior = j->entregador.pos;
     j->entregador.qtd_pilha = 0;
     j->entregador.tempo_desde_passo = TEMPO_PRONTO;
+
+    zumbis_inicializar(j);
 
     j->mensagem[0] = '\0';
     j->tempo_mensagem = 0.0f;
