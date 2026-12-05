@@ -2,25 +2,33 @@
 
 #include "raylib.h"
 #include "tipos.h"
+#include "jogo.h"
+#include "render.h"
 
-/* ESQUELETO PROVISORIO (T1): so abre a janela para confirmar que a raylib esta
-   instalada e que a grade tem o tamanho certo. dps eu vou substituir este arquivo
-   pelo laco principal de verdade. */
+/* ESQUELETO PROVISORIO (T1 + T4): carrega o mapa1.txt e desenha a tela parada.
+   Sera substituido pelo laco principal de verdade (T5). */
 int main(void)
 {
+    Jogo jogo;
+    jogo_inicializar(&jogo);
+
     InitWindow(LARGURA_JANELA, ALTURA_JANELA, "Resident Evil - Prog2 2026/2");
     SetTargetFPS(60);
 
+    jogo_nova_partida(&jogo);
+
     while (!WindowShouldClose()) {
         BeginDrawing();
-        ClearBackground(RAYWHITE);
-        DrawText("Resident Evil - esqueleto do projeto", 40, 40, 30, DARKGRAY);
-        DrawText(TextFormat("Janela %dx%d | Grade %dx%d | Bloco %dpx",
-                            LARGURA_JANELA, ALTURA_JANELA, LINHAS, COLUNAS, TAM_BLOCO),
-                 40, 90, 20, GRAY);
+        ClearBackground(BLACK);
+        if (jogo.ativo) {
+            render_jogo(&jogo);
+        } else {
+            DrawText(jogo.mensagem, 40, 40, 30, RAYWHITE);
+        }
         EndDrawing();
     }
 
+    jogo_destruir(&jogo);
     CloseWindow();
     return 0;
 }
