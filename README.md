@@ -49,5 +49,5 @@ Os arquivos mapa1.txt, mapa2.txt... devem estar na pasta de onde o jogo é execu
 
 ## Testes
     make teste
-Roda os testes das partes sem gráfico (ciclo de vida da partida, carregamento do save, cronômetro, conclusão de fase e movimento dos zumbis).
+Roda os testes das partes sem gráfico (ciclo de vida da partida, carregamento do save, cronômetro, conclusão de fase, colisão, reinício por tempo e movimento dos zumbis).
 Deve ser executado na raiz do projeto, onde estão os mapas.

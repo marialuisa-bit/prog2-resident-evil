@@ -15,7 +15,8 @@ typedef enum {
     EVENTO_COLISAO_ZUMBI,   /* 2a prioridade: contato com zumbi (acionar T11 e encerrar frame) */
     EVENTO_FASE_CONCLUIDA,  /* evacuou na saida S e carregou mapa(N+1).txt */
     EVENTO_VITORIA,         /* evacuou na saida S da ultima fase: venceu a partida! */
-    EVENTO_ERRO_MAPA        /* falha ao abrir/ler o proximo mapa */
+    EVENTO_ERRO_MAPA,       /* falha ao abrir/ler o proximo mapa */
+    EVENTO_DERROTA          /* vidas chegaram a zero (por tempo ou colisao): fim de jogo */
 } EventoFase;
 
 /* Retorna o tempo restante arredondado para cima em segundos inteiros (spec 2.13),
@@ -47,5 +48,32 @@ EventoFase fase_prioridade_eventos(Jogo *j, float dt, bool houve_contato_zumbi);
    e o tempo restante for positivo, soma os pontos do tempo restante e avanca para
    a proxima fase via jogo_proxima_fase(j) (ou declara vitoria na ultima fase). */
 EventoFase fase_verificar_evacuacao(Jogo *j);
+
+/* Trata colisao com zumbi (T11, spec 2.12):
+   Desconta 1 vida e PENALIDADE_COLISAO (50) pontos (limitado a >= 0).
+   Se as vidas chegarem a zero, encerra a partida (ativo = false) e retorna false.
+   Se ainda houver vidas, esvazia a pilha e devolve apenas os kits transportados
+   as posicoes originais, reposiciona entregador (pode agir imediatamente) e zumbis
+   (aguardam 0,5 s via zumbis_inicializar), preservando entregas, tempo e portoes. */
+bool fase_aplicar_colisao(Jogo *j);
+
+/* Trata reinicio da fase por esgotamento do tempo (T11, spec 2.13):
+   Desconta 1 vida e restaura pontos para pontos_entrada_fase, sem aplicar a
+   penalidade de 50 pontos exclusiva de colisoes.
+   Se as vidas chegarem a zero, trava tempo_restante em 0.0f, encerra a partida
+   (ativo = false) e retorna false.
+   Se ainda houver vidas, devolve TODOS os kits ao chao (inclusive entregues),
+   esvazia a pilha, abre/reinicia o ciclo dos portoes (relogio_portoes = 0.0f)
+   antes de reposicionar zumbis e entregador, e restaura tempo_restante = tempo_limite. */
+bool fase_reiniciar_por_tempo(Jogo *j);
+
+/* Integra a prioridade de eventos iniciais (spec 2.14) com as consequencias da T11:
+   1o) Tempo esgotado -> executa fase_reiniciar_por_tempo(j) e retorna
+       EVENTO_TEMPO_ESGOTADO (ou EVENTO_DERROTA se zerou as vidas).
+   2o) Contato com zumbi -> executa fase_aplicar_colisao(j) e retorna
+       EVENTO_COLISAO_ZUMBI (ou EVENTO_DERROTA se zerou as vidas).
+   Garante apenas uma perda de vida por atualizacao e sem penalidade de 50 pontos
+   quando o tempo esgota no mesmo frame de uma colisao. */
+EventoFase fase_resolver_eventos_iniciais(Jogo *j, float dt, bool houve_contato_zumbi);
 
 #endif

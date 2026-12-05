@@ -1,13 +1,16 @@
 // yago
-/* Testes da T12: cronometro, liberacao da saida, conclusao da fase,
-   tempo restante virando pontos e prioridade de eventos.
+/* Testes da T11 e T12: cronometro, liberacao da saida, conclusao da fase,
+   prioridade de eventos, colisao com zumbi e reinicio por falta de tempo.
    Rodar na raiz do projeto (onde estao mapa1.txt, mapa2.txt...): make teste */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <stdbool.h>
+#include <string.h>
 
 #include "jogo.h"
 #include "fase.h"
+#include "zumbi.h"
 
 static int falhas = 0;
 
@@ -16,6 +19,11 @@ static int falhas = 0;
         if (cond) { printf("  [OK]    %s\n", texto); }             \
         else      { printf("  [FALHA] %s\n", texto); falhas++; }   \
     } while (0)
+
+static bool pos_igual(Pos a, Pos b)
+{
+    return a.linha == b.linha && a.coluna == b.coluna;
+}
 
 /* Acha onde fica a celula CEL_SAIDA ('S') no mapa carregado. */
 static Pos encontrar_saida(const Jogo *j)
@@ -60,6 +68,7 @@ static EventoFase simular_frame(Jogo *j, float dt, bool houve_contato_zumbi,
 
 int main(void)
 {
+    srand(42);
     Jogo j;
     jogo_inicializar(&j);
 
@@ -185,9 +194,198 @@ int main(void)
           fase_verificar_evacuacao(NULL) == EVENTO_NENHUM,
           "funcoes tratam ponteiro NULL com seguranca");
 
+    printf("7) Colisao com zumbi (spec 2.12)\n");
+    CHECK(jogo_nova_partida(&j), "nova partida para testar colisao");
+    j.vidas = 3;
+    j.pontos = 30;
+    j.pontos_entrada_fase = 0;
+    j.tempo_restante = 123.5f;
+    j.relogio_portoes = 5.5f;
+
+    /* Move entregador e zumbis, entrega kit 0, transporta kits 1 e 2 */
+    j.entregador.pos = (Pos){10, 10};
+    j.entregador.pos_anterior = (Pos){10, 9};
+    j.entregador.tempo_desde_passo = 0.0f;
+    j.kits[0].estado = KIT_ENTREGUE;
+    j.kits[1].estado = KIT_TRANSPORTADO;
+    j.kits[2].estado = KIT_TRANSPORTADO;
+    j.entregador.pilha[0] = 1;
+    j.entregador.pilha[1] = 2;
+    j.entregador.qtd_pilha = 2;
+
+    Pos orig_kit1 = j.kits[1].pos_original;
+    Pos orig_kit2 = j.kits[2].pos_original;
+    Pos z_antes = j.zumbis[0].pos;
+    j.zumbis[0].pos = (Pos){10, 11};
+    j.zumbis[0].pos_anterior = z_antes;
+    j.zumbis[0].tempo_desde_passo = 0.4f;
+
+    CHECK(fase_aplicar_colisao(&j), "colisao com vidas > 1 mantem partida ativa");
+    CHECK(j.vidas == 2, "colisao desconta 1 vida (3 -> 2)");
+    CHECK(j.pontos == 0, "penalidade de 50 pontos truncada em 0 (30 -> 0)");
+    CHECK(pos_igual(j.entregador.pos, j.entregador.pos_inicial) &&
+          pos_igual(j.entregador.pos_anterior, j.entregador.pos_inicial) &&
+          j.entregador.tempo_desde_passo == TEMPO_PRONTO &&
+          j.entregador.qtd_pilha == 0,
+          "entregador volta para pos_inicial com pilha vazia e pode agir na hora");
+    CHECK(j.kits[0].estado == KIT_ENTREGUE,
+          "kit ja entregue permanece KIT_ENTREGUE apos colisao");
+    CHECK(j.kits[1].estado == KIT_NO_CHAO && pos_igual(j.kits[1].pos_original, orig_kit1) &&
+          j.kits[2].estado == KIT_NO_CHAO && pos_igual(j.kits[2].pos_original, orig_kit2),
+          "apenas kits transportados voltam ao chao nas posicoes originais");
+    if (j.qtd_kits > 3) {
+        CHECK(j.kits[3].estado == KIT_NO_CHAO, "demais kits no chao permanecem no chao");
+    }
+    CHECK(j.tempo_restante == 123.5f && j.relogio_portoes == 5.5f &&
+          j.pontos_entrada_fase == 0,
+          "tempo restante, relogio dos portoes e pontos de entrada sao preservados");
+    CHECK(pos_igual(j.zumbis[0].pos, j.zumbis[0].pos_inicial) &&
+          pos_igual(j.zumbis[0].pos_anterior, j.zumbis[0].pos_inicial) &&
+          j.zumbis[0].tempo_desde_passo == 0.0f,
+          "zumbis retornam a pos_inicial e aguardam 0,5 s para o proximo passo");
+
+    /* Segunda colisao com pontos >= 50, pontos == 0 e saida liberada */
+    j.pontos = 180;
+    CHECK(fase_aplicar_colisao(&j) && j.vidas == 1 && j.pontos == 130,
+          "colisao com 180 pontos reduz para 130 (2 -> 1 vida)");
+
+    j.vidas = 2;
+    j.pontos = 0;
+    CHECK(fase_aplicar_colisao(&j) && j.pontos == 0,
+          "colisao com 0 pontos mantem 0 pontos");
+
+    entregar_todos_os_kits(&j);
+    j.vidas = 2;
+    CHECK(fase_aplicar_colisao(&j) && fase_saida_liberada(&j),
+          "se todos os kits ja estavam entregues, saida segue liberada apos colisao");
+
+    /* Coexistencia: zumbi reinicia sobre kit devolvido na mesma celula */
+    j.vidas = 2;
+    j.zumbis[0].pos_inicial = j.kits[0].pos_original;
+    j.zumbis[0].pos = (Pos){1, 1};
+    j.kits[0].estado = KIT_TRANSPORTADO;
+    j.entregador.pilha[0] = 0;
+    j.entregador.qtd_pilha = 1;
+    CHECK(fase_aplicar_colisao(&j) &&
+          pos_igual(j.zumbis[0].pos, j.kits[0].pos_original) &&
+          j.kits[0].estado == KIT_NO_CHAO,
+          "zumbi reiniciado sobre kit devolvido coexiste como entidade distinta");
+
+    printf("8) Reinicio por falta de tempo (spec 2.13)\n");
+    CHECK(jogo_nova_partida(&j), "nova partida para testar reinicio por tempo");
+    j.vidas = 2; /* simula 1 vida ja perdida anteriormente */
+    j.pontos_entrada_fase = 40;
+    j.pontos = 340; /* ganhou 300 pontos na fase antes do tempo acabar */
+    j.tempo_restante = 0.0f;
+    j.relogio_portoes = 6.0f; /* portoes fechados antes do reinicio */
+    j.entregador.pos = (Pos){12, 12};
+    j.entregador.tempo_desde_passo = 0.1f;
+
+    /* Entrega quase todos e deixa 1 na pilha */
+    for (int i = 0; i < j.qtd_kits - 1; i++) {
+        j.kits[i].estado = KIT_ENTREGUE;
+    }
+    j.kits[j.qtd_kits - 1].estado = KIT_TRANSPORTADO;
+    j.entregador.pilha[0] = j.qtd_kits - 1;
+    j.entregador.qtd_pilha = 1;
+
+    /* Zumbi cercado por 3 paredes e 1 portao: com portao fechado fica DIR_NENHUMA;
+       como reinicio abre portoes ANTES de zumbis_inicializar(), deve escolher o portao! */
+    j.zumbis[0].pos_inicial = (Pos){10, 10};
+    j.zumbis[0].pos = (Pos){10, 12};
+    j.mapa[9][10] = CEL_PAREDE;
+    j.mapa[11][10] = CEL_PAREDE;
+    j.mapa[10][9] = CEL_PAREDE;
+    j.mapa[10][11] = CEL_PORTAO;
+
+    /* Antes: na colisao o portao segue fechado -> zumbi fica DIR_NENHUMA */
+    j.vidas = 3;
+    j.relogio_portoes = 5.0f;
+    CHECK(fase_aplicar_colisao(&j) && j.zumbis[0].dir == DIR_NENHUMA,
+          "na colisao o ciclo do portao nao reinicia (portao segue fechado)");
+
+    /* Agora testa reinicio por tempo com 2 vidas e portao fechado -> deve abrir antes */
+    j.vidas = 2;
+    j.pontos_entrada_fase = 40;
+    j.pontos = 340;
+    j.relogio_portoes = 6.0f;
+    for (int i = 0; i < j.qtd_kits - 1; i++) {
+        j.kits[i].estado = KIT_ENTREGUE;
+    }
+    j.kits[j.qtd_kits - 1].estado = KIT_TRANSPORTADO;
+    j.entregador.pilha[0] = j.qtd_kits - 1;
+    j.entregador.qtd_pilha = 1;
+
+    CHECK(fase_reiniciar_por_tempo(&j), "reinicio por tempo com vidas > 1 mantem partida ativa");
+    CHECK(j.vidas == 1, "reinicio por tempo desconta 1 vida mantendo perdas anteriores (2 -> 1)");
+    CHECK(j.pontos == 40, "pontuacao restaurada para pontos_entrada_fase (340 -> 40) sem -50");
+    CHECK(j.tempo_restante == j.tempo_limite, "tempo_restante restaurado para tempo_limite");
+    CHECK(j.relogio_portoes == 0.0f, "portoes reabertos e ciclo reiniciado (relogio = 0)");
+    CHECK(j.zumbis[0].dir == DIR_DIREITA,
+          "portao abriu ANTES de zumbis_inicializar(), permitindo direcao valida");
+    CHECK(pos_igual(j.entregador.pos, j.entregador.pos_inicial) &&
+          j.entregador.tempo_desde_passo == TEMPO_PRONTO &&
+          j.entregador.qtd_pilha == 0,
+          "entregador volta para pos_inicial com carga vazia");
+    bool todos_no_chao = true;
+    for (int i = 0; i < j.qtd_kits; i++) {
+        if (j.kits[i].estado != KIT_NO_CHAO) {
+            todos_no_chao = false;
+        }
+    }
+    CHECK(todos_no_chao, "todos os kits (inclusive entregues) voltam ao chao");
+
+    printf("9) Derrota ao zerar vidas e prioridade integrada (spec 2.12, 2.13, 2.14)\n");
+    CHECK(jogo_nova_partida(&j), "nova partida para testar derrota por colisao");
+    j.vidas = 1;
+    j.pontos = 120;
+    CHECK(!fase_aplicar_colisao(&j), "colisao na ultima vida retorna false (derrota)");
+    CHECK(j.vidas == 0 && j.pontos == 70 && !j.ativo,
+          "derrota por colisao: 0 vidas, 70 pontos e ativo = false");
+    CHECK(strstr(j.mensagem, "Derrota") != NULL, "mensagem de derrota definida na colisao");
+
+    CHECK(jogo_nova_partida(&j), "nova partida para testar derrota por tempo");
+    j.vidas = 1;
+    j.pontos_entrada_fase = 40;
+    j.pontos = 240;
+    j.tempo_restante = 0.0f;
+    CHECK(!fase_reiniciar_por_tempo(&j), "tempo esgotado na ultima vida retorna false (derrota)");
+    CHECK(j.vidas == 0 && j.pontos == 40 && j.tempo_restante == 0.0f && !j.ativo,
+          "derrota por tempo: 0 vidas, pontos restaurados (40), tempo 0 e ativo = false");
+    CHECK(strstr(j.mensagem, "Derrota") != NULL, "mensagem de derrota definida no tempo esgotado");
+
+    /* Prioridade integrada: tempo esgota + contato zumbi no mesmo frame */
+    CHECK(jogo_nova_partida(&j), "nova partida para testar prioridade integrada");
+    j.vidas = 2;
+    j.pontos_entrada_fase = 100;
+    j.pontos = 300;
+    j.tempo_restante = 0.1f;
+    CHECK(fase_resolver_eventos_iniciais(&j, 0.2f, true) == EVENTO_TEMPO_ESGOTADO,
+          "tempo + zumbi no mesmo frame resolve como EVENTO_TEMPO_ESGOTADO");
+    CHECK(j.vidas == 1 && j.pontos == 100 && j.ativo,
+          "perde apenas 1 vida e restaura pontos de entrada (100) sem -50 da colisao");
+
+    j.vidas = 1;
+    j.tempo_restante = 0.1f;
+    CHECK(fase_resolver_eventos_iniciais(&j, 0.2f, true) == EVENTO_DERROTA &&
+          j.vidas == 0 && !j.ativo,
+          "ultima vida no tempo esgotado retorna EVENTO_DERROTA");
+
+    CHECK(jogo_nova_partida(&j), "nova partida para testar colisao na ultima vida integrada");
+    j.vidas = 1;
+    j.pontos = 80;
+    j.tempo_restante = 20.0f;
+    CHECK(fase_resolver_eventos_iniciais(&j, 0.1f, true) == EVENTO_DERROTA &&
+          j.vidas == 0 && j.pontos == 30 && !j.ativo,
+          "ultima vida em colisao retorna EVENTO_DERROTA com -50 pontos");
+
+    CHECK(!fase_aplicar_colisao(NULL) && !fase_reiniciar_por_tempo(NULL) &&
+          fase_resolver_eventos_iniciais(NULL, 0.1f, true) == EVENTO_NENHUM,
+          "funcoes T11 tratam NULL e partida inativa com seguranca");
+
     jogo_destruir(&j);
     CHECK(j.mapa == NULL && j.kits == NULL && j.zumbis == NULL, "memoria liberada");
 
-    printf("\n%s (%d falha(s))\n", falhas == 0 ? "TODOS OS TESTES DA T12 PASSARAM" : "HA FALHAS", falhas);
+    printf("\n%s (%d falha(s))\n", falhas == 0 ? "TODOS OS TESTES DA T11 E T12 PASSARAM" : "HA FALHAS", falhas);
     return falhas == 0 ? 0 : 1;
 }
