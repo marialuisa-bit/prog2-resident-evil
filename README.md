@@ -42,6 +42,7 @@ normalmente, apenas sem esse som.
   - N novo jogo, C carregar, S salvar, V voltar, Q sair (S e V só com partida ativa)
   - H abre a tela "Como jogar"; ENTER, ESC ou H voltam ao menu
   - I liga ou desliga os "zumbis inteligentes" (extra opcional, começa desligado)
+  - M liga ou muta o som (a opção aparece no menu como "Som: LIGADO" ou "Som: MUTADO")
 - Vitória ou derrota: ENTER volta ao menu
 
 ## Regras do jogo
@@ -124,6 +125,8 @@ Os arquivos ficam na pasta audio/ (a lista também está em audio/LEIA-ME.txt). 
 - Músicas das fases, em loop: "mapa1 musica.wav", "mapa2 musica.wav", "mapa3 musica.wav" (e "mapaN musica.wav"
   para a fase N). A música da fase atual toca durante o jogo, pausa no menu e na tela Como jogar, e para
   na vitória ou na derrota.
+Pela tecla M do menu o som pode ser mutado (efeitos e músicas); a opção vale para novo jogo e carregar, mas não é
+gravada no save.
 Os nomes e os volumes ficam no topo de src/audio.c. Fonte dos sons: PREENCHER (autor e link).
 
 ### Visual

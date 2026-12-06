@@ -99,6 +99,9 @@ typedef struct {
     /* extra opcional (spec secao 3): zumbis perseguem o entregador no mesmo corredor.
        Desligado por padrao; nao faz parte do save (eh uma opcao do menu) */
     bool  zumbis_inteligentes;
+
+    /* opcao do menu: som mutado (sem efeitos nem musica). Nao faz parte do save */
+    bool  som_mudo;
 } Jogo;
 
 #endif

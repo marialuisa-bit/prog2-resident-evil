@@ -49,6 +49,11 @@ ResultadoMenu menu_executar(Jogo *j, AcaoMenu acao, const char *caminho_save)
                                                         : "Zumbis inteligentes: desligados");
         return MENU_CONTINUA;
 
+    case ACAO_SOM:
+        j->som_mudo = !j->som_mudo;
+        jogo_definir_mensagem(j, j->som_mudo ? "Som mutado" : "Som ligado");
+        return MENU_CONTINUA;
+
     case ACAO_NENHUMA:
     default:
         return MENU_CONTINUA;

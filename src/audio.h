@@ -37,6 +37,10 @@ void audio_vitoria(const Audio *a);
    eh audio/mapaN musica.wav; se o arquivo nao existir, a fase fica sem musica. */
 void audio_musica(Audio *a, const Jogo *j, bool em_jogo);
 
+/* Aplica a opcao de som do menu (j->som_mudo): mutado = volume geral zero (efeitos e musica).
+   Chamar uma vez por quadro. */
+void audio_aplicar_mudo(const Audio *a, const Jogo *j);
+
 /* Libera os sons e fecha o audio. Chamar antes de CloseWindow. */
 void audio_encerrar(Audio *a);
 
