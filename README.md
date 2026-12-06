@@ -27,6 +27,8 @@ Os arquivos mapa1.txt, mapa2.txt... devem estar na pasta de onde o jogo é execu
 
 ## Tela do jogo
 Grade de 20x40 blocos de 40 px, com HUD de 80 px embaixo (janela de 1600x880).
+Se o monitor for menor, a janela abre reduzida proporcionalmente. Ela também pode ser
+redimensionada ou maximizada: o jogo acompanha sem distorcer, com faixas pretas nas sobras.
 - Paredes: blocos azul-escuros.
 - Entregador: círculo amarelo P. Zumbis: círculos verdes Z.
 - Kits: quadrados pequenos a/b/c. Abrigos: quadrados grandes A/B/C (azul, laranja e roxo).
@@ -60,6 +62,8 @@ por falta de tempo começa com os portões abertos.
 * carregar.c - Maria Luisa
 * entregador.c - Thales
 * entregador.h - Thales
+* escala.c - Pedro Lucas
+* escala.h - Pedro Lucas
 * fase.c - Yago Pedro
 * fase.h - Yago Pedro
 * jogo.c - Maria Luisa
@@ -90,5 +94,5 @@ Save (save.bin): binário com assinatura e versão; a ordem dos dados está desc
     make teste
 Compila e roda todos os testes de testes/: leitura do mapa, ciclo da partida, salvar e carregar,
 movimento do entregador, kits, zumbis, portões, cronômetro e colisão, uma partida completa
-automática, saves corrompidos e vazamento de memória. Nenhum abre janela. Pode demorar alguns minutos.
+automática, saves corrompidos, vazamento de memória e redimensionamento da janela. Nenhum abre janela. Pode demorar alguns minutos.
 Deve ser executado na raiz do projeto, onde estão os mapas.

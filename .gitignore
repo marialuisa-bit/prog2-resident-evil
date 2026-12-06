@@ -15,6 +15,7 @@ teste_save.bin
 /teste_kits
 /teste_integracao
 /teste_robustez
+/teste_escala
 teste_*.bin
 teste_*.tmp
 /teste_portao
