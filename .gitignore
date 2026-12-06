@@ -19,3 +19,6 @@ teste_save.bin
 teste_*.bin
 teste_*.tmp
 /teste_portao
+/teste_colisao
+/teste_contato_fase
+/teste_menu

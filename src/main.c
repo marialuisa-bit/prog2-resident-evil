@@ -11,6 +11,7 @@
 #include "zumbi.h"
 #include "kits.h"
 #include "fase.h"
+#include "colisao.h"
 #include "portao.h"
 #include "escala.h"
 #include "menu.h"
@@ -43,8 +44,8 @@ static Tela atualizar_partida(Jogo *j, float dt)
     entregador_atualizar_movimento(j, dt);
     zumbis_atualizar(j, dt);
 
-    /* 3) contato com zumbi (T10, ainda nao feita) */
-    bool houve_contato = false;
+    /* 3) contato com zumbi (T10) */
+    bool houve_contato = colisao_detectar_contato(j);
 
     /* 4) tempo esgotado e colisao: se acontecer, a atualizacao termina aqui */
     EventoFase evento = fase_resolver_eventos_iniciais(j, dt, houve_contato);
