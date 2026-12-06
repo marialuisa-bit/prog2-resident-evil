@@ -31,7 +31,8 @@ Para apagar os arquivos gerados: `make clean`.
     ./resident_evil          (Linux)
 
 Rode a partir da pasta do projeto: os arquivos mapa1.txt, mapa2.txt... e a pasta audio/ precisam
-estar no diretório de execução. Sem a pasta audio/ (ou sem placa de som) o jogo roda normalmente, sem som.
+estar no diretório de execução. Sem a pasta audio/, sem algum arquivo de som ou sem placa de som o jogo roda
+normalmente, apenas sem esse som.
 
 ## Controles
 - Setas / WASD: mover. Com várias teclas ao mesmo tempo, a prioridade é cima > baixo > esquerda > direita
@@ -116,8 +117,13 @@ estiverem na mesma linha ou coluna do entregador, sem parede nem portão fechado
 direção dele. A velocidade continua sendo 2 blocos por segundo e o contato segue as mesmas regras.
 A opção vale para novo jogo e carregar, mas não é gravada no save.
 
-### Sons
-Efeito ao coletar um kit e ao perder uma vida, tocados a partir da pasta audio/ (coleta.wav e dano.mp3).
+### Sons e músicas (Miguel)
+Os arquivos ficam na pasta audio/ (a lista também está em audio/LEIA-ME.txt). Todos são opcionais.
+- Efeitos: coleta.wav (coletar kit), dano.mp3 (perder vida), "kit entregue.wav" (entregar kit),
+  "saida liberada.mp3" (saída da fase liberada) e vitoria.wav (concluir o último mapa).
+- Músicas das fases, em loop: "mapa1 musica.wav", "mapa2 musica.wav", "mapa3 musica.wav" (e "mapaN musica.wav"
+  para a fase N). A música da fase atual toca durante o jogo, pausa no menu e na tela Como jogar, e para
+  na vitória ou na derrota.
 Os nomes e os volumes ficam no topo de src/audio.c. Fonte dos sons: PREENCHER (autor e link).
 
 ### Visual
@@ -126,7 +132,7 @@ Zumbis e portões desenhados com formas simples, em vez de círculos e quadrados
 ## Organização dos arquivos
 Código em src/, mapas na raiz, sons em audio/ e testes em testes/.
 * ajuda.c, ajuda.h - Maria Luisa (tela Como jogar)
-* audio.c, audio.h - Miguel (sons)
+* audio.c, audio.h - Miguel (efeitos sonoros e músicas das fases)
 * carregar.c - Maria Luisa (carregar o save com validação)
 * colisao.c, colisao.h - Miguel (detecção de contato)
 * entregador.c, entregador.h - Thales (movimento do entregador)
