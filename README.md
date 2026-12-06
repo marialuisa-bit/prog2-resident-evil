@@ -59,6 +59,8 @@ por falta de tempo começa com os portões abertos.
 - Vitória ou derrota: ENTER volta ao menu
 
 ## Organização dos arquivos
+* audio.c - Miguel
+* audio.h - Miguel
 * carregar.c - Maria Luisa
 * colisao.c - Miguel
 * colisao.h - Miguel
