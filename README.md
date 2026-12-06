@@ -88,5 +88,7 @@ Save (save.bin): binário com assinatura e versão; a ordem dos dados está desc
 
 ## Testes
     make teste
-Roda os testes das partes sem gráfico (ciclo de vida da partida, carregamento do save, cronômetro, conclusão de fase, colisão, reinício por tempo, movimento dos zumbis e portões).
+Compila e roda todos os testes de testes/: leitura do mapa, ciclo da partida, salvar e carregar,
+movimento do entregador, kits, zumbis, portões, cronômetro e colisão, uma partida completa
+automática, saves corrompidos e vazamento de memória. Nenhum abre janela. Pode demorar alguns minutos.
 Deve ser executado na raiz do projeto, onde estão os mapas.

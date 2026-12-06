@@ -8,4 +8,13 @@ save.bin
 teste_save.bin
 /teste_fase
 /teste_zumbi
+/teste_mapa
+/teste_salvar
+/teste_portao
+/teste_entregador
+/teste_kits
+/teste_integracao
+/teste_robustez
+teste_*.bin
+teste_*.tmp
 /teste_portao

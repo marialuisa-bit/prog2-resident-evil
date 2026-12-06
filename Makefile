@@ -25,18 +25,40 @@ $(TARGET): $(OBJ)
 
 -include $(OBJ:.o=.d)
 
-# Testes das partes sem grafico (nao precisam da raylib). Rodar na raiz do projeto.
+# Testes (nao abrem janela nem usam a biblioteca raylib). Rodar na raiz do projeto.
+# O make para no primeiro executavel com falha.
+TESTES  = teste_mapa teste_jogo teste_carregar teste_salvar teste_entregador teste_kits \
+          teste_zumbi teste_portao teste_fase teste_integracao teste_robustez
+# modulos que nao dependem da raylib / todos os modulos sem tela (usam teclado falso)
+BASE    = src/jogo.c src/mapa.c src/zumbi.c
+LOGICA  = $(BASE) src/entregador.c src/kits.c src/fase.c src/portao.c src/salvar.c src/carregar.c
+WRAP    = -Wl,--wrap=malloc,--wrap=calloc,--wrap=free
+
 teste:
+	$(CC) $(CFLAGS) $(BASE) testes/teste_mapa.c -o teste_mapa
+	./teste_mapa
 	$(CC) $(CFLAGS) src/jogo.c src/zumbi.c testes/stub_mapa.c testes/teste_jogo.c -o teste_jogo
 	./teste_jogo
 	$(CC) $(CFLAGS) src/jogo.c src/zumbi.c src/carregar.c testes/stub_mapa.c testes/teste_carregar.c -o teste_carregar
 	./teste_carregar
-	$(CC) $(CFLAGS) src/jogo.c src/zumbi.c src/mapa.c src/fase.c testes/teste_fase.c -o teste_fase -lm
-	./teste_fase
-	$(CC) $(CFLAGS) src/jogo.c src/zumbi.c src/mapa.c testes/teste_zumbi.c -o teste_zumbi
+	$(CC) $(CFLAGS) $(BASE) src/salvar.c src/carregar.c testes/teste_salvar.c -o teste_salvar
+	./teste_salvar
+	$(CC) $(CFLAGS) $(BASE) src/entregador.c testes/teste_entregador.c -o teste_entregador
+	./teste_entregador
+	$(CC) $(CFLAGS) $(BASE) src/kits.c testes/teste_kits.c -o teste_kits
+	./teste_kits
+	$(CC) $(CFLAGS) $(BASE) testes/teste_zumbi.c -o teste_zumbi
 	./teste_zumbi
-	$(CC) $(CFLAGS) src/jogo.c src/zumbi.c src/mapa.c src/portao.c testes/teste_portao.c -o teste_portao
+	$(CC) $(CFLAGS) $(BASE) src/portao.c testes/teste_portao.c -o teste_portao
 	./teste_portao
+	$(CC) $(CFLAGS) $(BASE) src/fase.c testes/teste_fase.c -o teste_fase -lm
+	./teste_fase
+	$(CC) $(CFLAGS) $(LOGICA) testes/teste_integracao.c -o teste_integracao -lm
+	./teste_integracao
+	$(CC) $(CFLAGS) $(BASE) src/fase.c src/portao.c src/salvar.c src/carregar.c testes/teste_robustez.c -o teste_robustez $(WRAP) -lm
+	./teste_robustez
 
 clean:
-	rm -f src/*.o src/*.d *.d $(TARGET) teste_jogo teste_jogo.exe teste_carregar teste_carregar.exe teste_fase teste_fase.exe teste_zumbi teste_zumbi.exe teste_portao teste_portao.exe teste_save.bin
+	rm -f src/*.o src/*.d *.d $(TARGET) $(TESTES) $(TESTES:=.exe) teste_*.bin teste_*.tmp
+
+.PHONY: all teste clean
