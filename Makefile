@@ -35,6 +35,8 @@ teste:
 	./teste_fase
 	$(CC) $(CFLAGS) src/jogo.c src/zumbi.c src/mapa.c testes/teste_zumbi.c -o teste_zumbi
 	./teste_zumbi
+	$(CC) $(CFLAGS) src/jogo.c src/zumbi.c src/mapa.c src/portao.c testes/teste_portao.c -o teste_portao
+	./teste_portao
 
 clean:
-	rm -f src/*.o src/*.d *.d $(TARGET) teste_jogo teste_jogo.exe teste_carregar teste_carregar.exe teste_fase teste_fase.exe teste_zumbi teste_zumbi.exe teste_save.bin
+	rm -f src/*.o src/*.d *.d $(TARGET) teste_jogo teste_jogo.exe teste_carregar teste_carregar.exe teste_fase teste_fase.exe teste_zumbi teste_zumbi.exe teste_portao teste_portao.exe teste_save.bin
