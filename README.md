@@ -56,11 +56,14 @@ por falta de tempo começa com os portões abertos.
 - ESPAÇO: coletar / entregar
 - TAB: abrir o menu (pausa)
 - Menu: N novo jogo, C carregar, S salvar, V voltar, Q sair (S e V só com partida ativa)
+- Menu: H abre a tela "Como jogar" (controles, regras, velocidades e pontuação); ENTER, ESC ou H voltam
 - Vitória ou derrota: ENTER volta ao menu
 
 ## Organização dos arquivos
 * carregar.c - Maria Luisa
 * colisao.c - Miguel
+* ajuda.c - Pedro Lucas
+* ajuda.h - Pedro Lucas
 * colisao.h - Miguel
 * entregador.c - Thales
 * entregador.h - Thales
