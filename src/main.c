@@ -17,12 +17,16 @@
 #include "menu.h"
 #include "audio.h"
 #include "ajuda.h"
+#include "ranking.h"
+#include "ranking_tela.h"
 
 /* em qual tela o programa esta */
 typedef enum {
     TELA_MENU,
     TELA_AJUDA,
+    TELA_LEADERBOARD,
     TELA_JOGO,
+    TELA_INICIAIS,
     TELA_VITORIA,
     TELA_DERROTA,
     TELA_SAIR
@@ -64,7 +68,7 @@ static Tela atualizar_partida(Jogo *j, float dt)
 
     /* 6) saida: pode concluir a fase ou a partida */
     switch (fase_verificar_evacuacao(j)) {
-        case EVENTO_VITORIA:   return TELA_VITORIA;
+        case EVENTO_VITORIA:   return TELA_INICIAIS;
         case EVENTO_ERRO_MAPA: return TELA_MENU;
         default:               return TELA_JOGO;
     }
@@ -75,6 +79,9 @@ static Tela atualizar_menu(Jogo *j)
 {
     if (IsKeyPressed(KEY_H)) {
         return TELA_AJUDA;      /* tela Como jogar; o jogo em andamento nao e afetado */
+    }
+    if (IsKeyPressed(KEY_L)) {
+        return TELA_LEADERBOARD;
     }
     switch (menu_atualizar(j, GetFrameTime())) {
         case MENU_FECHAR: return TELA_JOGO;
@@ -87,6 +94,28 @@ static Tela atualizar_menu(Jogo *j)
 static Tela atualizar_ajuda(void)
 {
     return ajuda_atualizar() ? TELA_MENU : TELA_AJUDA;
+}
+
+static Tela atualizar_leaderboard(void)
+{
+    return leaderboard_atualizar() ? TELA_MENU : TELA_LEADERBOARD;
+}
+
+static Tela atualizar_iniciais(Jogo *j, Iniciais *in, Ranking *r)
+{
+    switch (iniciais_atualizar(in)) {
+        case INICIAIS_CONFIRMADO:
+            in->colocacao = ranking_inserir(r, in->texto, j->pontos);
+            if (!ranking_salvar(r, RANKING_ARQUIVO)) {
+                jogo_definir_mensagem(j, "Erro ao salvar o ranking");
+            }
+            return TELA_VITORIA;
+        case INICIAIS_PULADO:
+            in->colocacao = 0;
+            return TELA_VITORIA;
+        default:
+            return TELA_INICIAIS;
+    }
 }
 
 /* vitoria e derrota: ENTER volta ao menu */
@@ -118,19 +147,34 @@ static void desenhar_fim(const Jogo *j, const char *titulo, Color cor)
     escrever_centralizado("ENTER - voltar ao menu", 540, 20, GRAY);
 }
 
+static void desenhar_vitoria(const Jogo *j, const Ranking *r, const Iniciais *in)
+{
+    escrever_centralizado("VITORIA!", 50, 60, GREEN);
+    escrever_centralizado(j->mensagem, 125, 24, RAYWHITE);
+    escrever_centralizado(TextFormat("Pontuacao final: %06d", j->pontos), 165, 30, RAYWHITE);
+    if (in->colocacao > 0) {
+        escrever_centralizado(TextFormat("Sua colocacao: %d", in->colocacao), 210, 24, YELLOW);
+    }
+    ranking_desenhar(r, in->colocacao, 260);
+    escrever_centralizado("ENTER - voltar ao menu", 800, 20, GRAY);
+}
+
 /* Desenha a tela atual em 'quadro' (sempre 1600x880) e depois mostra o quadro
    reduzido ou ampliado para o tamanho da janela, sem distorcer (spec 2.5). */
-static void desenhar_tela(const Jogo *j, Tela tela, RenderTexture2D quadro)
+static void desenhar_tela(const Jogo *j, Tela tela, RenderTexture2D quadro,
+                          const Ranking *r, const Iniciais *in)
 {
     BeginTextureMode(quadro);
     ClearBackground(BLACK);
     switch (tela) {
-        case TELA_MENU:    desenhar_menu(j);                    break;
-        case TELA_AJUDA:   ajuda_desenhar();                    break;
-        case TELA_JOGO:    render_jogo(j);                      break;
-        case TELA_VITORIA: desenhar_fim(j, "VITORIA!", GREEN);  break;
-        case TELA_DERROTA: desenhar_fim(j, "DERROTA", RED);     break;
-        default:                                                break;
+        case TELA_MENU:        desenhar_menu(j);                 break;
+        case TELA_AJUDA:       ajuda_desenhar();                 break;
+        case TELA_LEADERBOARD: leaderboard_desenhar(r);          break;
+        case TELA_JOGO:        render_jogo(j);                   break;
+        case TELA_INICIAIS:    iniciais_desenhar(in, j->pontos); break;
+        case TELA_VITORIA:     desenhar_vitoria(j, r, in);       break;
+        case TELA_DERROTA:     desenhar_fim(j, "DERROTA", RED);  break;
+        default:                                                 break;
     }
     EndTextureMode();
 
@@ -178,6 +222,11 @@ int main(void)
     Audio audio;
     audio_iniciar(&audio);              /* depois de InitWindow; sem o arquivo, segue sem som */
 
+    Ranking ranking;
+    ranking_carregar(&ranking, RANKING_ARQUIVO);
+    Iniciais iniciais;
+    iniciais_iniciar(&iniciais);
+
     /* tudo eh desenhado aqui no tamanho de referencia (spec 2.5) */
     RenderTexture2D quadro = LoadRenderTexture(LARGURA_JANELA, ALTURA_JANELA);
     SetTextureFilter(quadro.texture, TEXTURE_FILTER_BILINEAR);   /* texto legivel reduzido */
@@ -193,13 +242,18 @@ int main(void)
                 int pilha_antes = jogo.entregador.qtd_pilha;
                 int vidas_antes = jogo.vidas;
                 tela = atualizar_partida(&jogo, GetFrameTime());
+                if (tela == TELA_INICIAIS) {
+                    iniciais_iniciar(&iniciais);
+                }
                 audio_eventos(&audio, pilha_antes, vidas_antes, &jogo);
                 break;
             }
+            case TELA_INICIAIS: tela = atualizar_iniciais(&jogo, &iniciais, &ranking); break;
+            case TELA_LEADERBOARD: tela = atualizar_leaderboard();           break;
             case TELA_AJUDA: tela = atualizar_ajuda();                       break;
             default:        tela = atualizar_fim(&jogo, tela);               break;
         }
-        desenhar_tela(&jogo, tela, quadro);
+        desenhar_tela(&jogo, tela, quadro, &ranking, &iniciais);
     }
 
     UnloadRenderTexture(quadro);
