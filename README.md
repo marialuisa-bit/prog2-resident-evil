@@ -39,10 +39,15 @@ Grade de 20x40 blocos de 40 px, com HUD de 80 px embaixo (janela de 1600x880).
 ## Laço principal e telas
 O programa abre no menu e tem as telas de menu, jogo, vitória e derrota. Movimentos e cronômetro
 usam o tempo decorrido entre quadros (GetFrameTime), e o menu pausa toda a simulação.
-Ordem de cada atualização: movimentos, tempo esgotado ou colisão, coleta/entrega e evacuação.
+Ordem de cada atualização: portões, movimentos, tempo esgotado ou colisão, coleta/entrega e evacuação.
 
-Ainda falta integrar: ciclo dos portões (ficam sempre abertos), detecção de contato com zumbis
-e o menu completo (carregar e salvar).
+Ainda falta integrar: detecção de contato com zumbis e o menu completo (carregar e salvar).
+
+## Portões
+Todos os portões seguem o mesmo ciclo: 4 s abertos e 4 s fechados, começando abertos.
+Portão fechado impede a entrada, sem causar dano. Quem está nele quando fecha pode sair,
+mas só volta a entrar quando reabrir. O menu pausa o ciclo, e uma fase nova ou reiniciada
+por falta de tempo começa com os portões abertos.
 
 ## Controles
 - Setas / WASD: mover (com várias teclas, a prioridade é cima > baixo > esquerda > direita)
@@ -64,6 +69,8 @@ e o menu completo (carregar e salvar).
 * main.c - Pedro Lucas
 * mapa.c - Maria Luisa
 * mapa.h - Maria Luisa
+* portao.c - Pedro Lucas
+* portao.h - Pedro Lucas
 * render.c - Pedro Lucas
 * render.h - Pedro Lucas
 * save.h - Maria Luisa
@@ -81,5 +88,5 @@ Save (save.bin): binário com assinatura e versão; a ordem dos dados está desc
 
 ## Testes
     make teste
-Roda os testes das partes sem gráfico (ciclo de vida da partida, carregamento do save, cronômetro, conclusão de fase, colisão, reinício por tempo e movimento dos zumbis).
+Roda os testes das partes sem gráfico (ciclo de vida da partida, carregamento do save, cronômetro, conclusão de fase, colisão, reinício por tempo, movimento dos zumbis e portões).
 Deve ser executado na raiz do projeto, onde estão os mapas.

@@ -11,6 +11,7 @@
 #include "zumbi.h"
 #include "kits.h"
 #include "fase.h"
+#include "portao.h"
 
 /* em qual tela o programa esta */
 typedef enum {
@@ -33,7 +34,8 @@ static Tela atualizar_partida(Jogo *j, float dt)
         j->tempo_mensagem -= dt;
     }
 
-    /* 1) portoes: atualizar aqui, ANTES dos movimentos (T9, ainda nao feita) */
+    /* 1) portoes: antes dos movimentos (spec 2.10) */
+    portoes_atualizar(j, dt);
 
     /* 2) movimentos */
     entregador_atualizar_movimento(j, dt);
