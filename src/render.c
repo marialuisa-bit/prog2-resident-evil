@@ -30,7 +30,15 @@
 #define COR_SAIDA_BLOQUEADA (Color){ 160, 164, 170, 255 }
 #define COR_SAIDA_LIBERADA  (Color){  60, 200,  90, 255 }
 #define COR_ENTREGADOR      (Color){ 255, 221,  87, 255 }
-#define COR_ZUMBI           (Color){ 140, 180,  70, 255 }
+#define COR_ZUMBI           (Color){ 150, 190, 130, 255 }
+#define COR_ZUMBI_ESCURO    (Color){  96, 130,  84, 255 }
+#define COR_ZUMBI_OLHO      (Color){ 235,  50,  40, 255 }
+#define COR_ZUMBI_PALETO    (Color){ 120, 100,  75, 255 }
+#define COR_ZUMBI_CALCA     (Color){  70,  72,  96, 255 }
+#define COR_METAL           (Color){ 120, 128, 140, 255 }
+#define COR_METAL_ESCURO    (Color){  70,  76,  88, 255 }
+#define COR_AVISO           (Color){ 245, 200,  40, 255 }
+#define COR_LUZ_VERDE       (Color){  70, 220, 110, 255 }
 #define COR_CONTORNO        (Color){  35,  40,  50, 255 }
 #define COR_OCUPADO         (Color){ 230,  40,  40, 255 }
 #define COR_HUD             (Color){  22,  32,  44, 255 }
@@ -103,22 +111,36 @@ static void desenhar_abrigo(const Jogo *j, Pos p, TipoKit tipo, const char *letr
     }
 }
 
+/* portao aberto: dois postes de metal com a passagem livre e luz verde.
+   portao fechado: bloco inteiro com grade vermelha, faixas de aviso e luz vermelha. */
 static void desenhar_portao(Pos p, bool aberto)
 {
-    Rectangle area = quadrado_no_bloco(p, LADO_ABRIGO);
+    Rectangle bloco = quadrado_no_bloco(p, TAM_BLOCO);
+    int x = (int)bloco.x;
+    int y = (int)bloco.y;
+
     if (aberto) {
-        DrawRectangleRec(area, COR_PORTAO_ABERTO);
-        DrawRectangleLinesEx(area, 2, COR_CONTORNO);
-        desenhar_letra("D", area, COR_CONTORNO);
-    } else {
-        /* fechado: ocupa o bloco inteiro, com barras */
-        Rectangle bloco = quadrado_no_bloco(p, TAM_BLOCO);
-        DrawRectangleRec(bloco, COR_PORTAO_FECHADO);
-        for (int x = 5; x < TAM_BLOCO; x += 10) {
-            DrawRectangle((int)bloco.x + x, (int)bloco.y, 3, TAM_BLOCO, COR_CONTORNO);
-        }
-        DrawRectangleLinesEx(bloco, 3, COR_CONTORNO);
+        DrawRectangle(x + 4, y + 4, 8, TAM_BLOCO - 8, COR_METAL);
+        DrawRectangle(x + TAM_BLOCO - 12, y + 4, 8, TAM_BLOCO - 8, COR_METAL);
+        DrawRectangleLines(x + 4, y + 4, 8, TAM_BLOCO - 8, COR_METAL_ESCURO);
+        DrawRectangleLines(x + TAM_BLOCO - 12, y + 4, 8, TAM_BLOCO - 8, COR_METAL_ESCURO);
+        DrawRectangle(x + 4, y + 4, TAM_BLOCO - 8, 4, COR_METAL_ESCURO);   /* viga */
+        DrawCircle(x + TAM_BLOCO / 2, y + 6, 3, COR_LUZ_VERDE);
+        return;
     }
+
+    DrawRectangleRec(bloco, COR_METAL_ESCURO);
+    for (int i = 5; i < TAM_BLOCO; i += 9) {
+        DrawRectangle(x + i, y + 6, 4, TAM_BLOCO - 12, COR_PORTAO_FECHADO);
+    }
+    DrawRectangle(x, y + 6, TAM_BLOCO, 3, COR_METAL);                      /* travessas */
+    DrawRectangle(x, y + TAM_BLOCO - 9, TAM_BLOCO, 3, COR_METAL);
+    for (int i = 0; i < TAM_BLOCO; i += 10) {                              /* faixas de aviso */
+        DrawRectangle(x + i, y, 5, 4, COR_AVISO);
+        DrawRectangle(x + i, y + TAM_BLOCO - 4, 5, 4, COR_AVISO);
+    }
+    DrawCircle(x + TAM_BLOCO / 2, y + TAM_BLOCO / 2, 3, COR_ZUMBI_OLHO);   /* trava */
+    DrawRectangleLinesEx(bloco, 2, COR_CONTORNO);
 }
 
 static void desenhar_saida(const Jogo *j, Pos p)
@@ -200,6 +222,56 @@ static void desenhar_personagem(Pos p, Color cor, const char *letra)
     desenhar_letra(letra, quadrado_no_bloco(p, TAM_BLOCO), COR_CONTORNO);
 }
 
+/* zumbi de desenho animado, de pe: cabeca grande, olhos esbugalhados, boca com dentes,
+   paleto rasgado com gravata e bracos esticados para onde ele anda. Olha para a direita
+   quando anda para a direita e para a esquerda nos outros casos. As pernas alternam. */
+static void desenhar_zumbi(const Zumbi *z)
+{
+    int cx = z->pos.coluna * TAM_BLOCO + TAM_BLOCO / 2;
+    int cy = z->pos.linha * TAM_BLOCO + TAM_BLOCO / 2;
+    int s = (z->dir == DIR_DIREITA) ? 1 : -1;
+    int passo = ((int)(GetTime() * 5.0)) % 2;       /* 0 ou 1: alterna as pernas */
+
+    /* pernas */
+    DrawRectangle(cx - 6, cy + 9, 5, 9 - passo * 2, COR_ZUMBI_CALCA);
+    DrawRectangle(cx + 1, cy + 9, 5, 7 + passo * 2, COR_ZUMBI_CALCA);
+    DrawRectangle(cx - 7 + s, cy + 17 - passo * 2, 6, 3, COR_CONTORNO);        /* sapatos */
+    DrawRectangle(cx + 1 + s, cy + 15 + passo * 2, 6, 3, COR_CONTORNO);
+
+    /* braco de tras, depois o corpo, depois o braco da frente */
+    DrawRectangle(cx + s * 4 - (s < 0 ? 12 : 0), cy - 1, 12, 4, COR_ZUMBI_ESCURO);
+    DrawRectangle(cx - 7, cy - 2, 14, 13, COR_ZUMBI_PALETO);
+    DrawRectangleLines(cx - 7, cy - 2, 14, 13, COR_CONTORNO);
+    DrawTriangle((Vector2){ (float)(cx - 3), (float)(cy + 11) },                 /* barra rasgada */
+                 (Vector2){ (float)(cx), (float)(cy + 7) },
+                 (Vector2){ (float)(cx + 3), (float)(cy + 11) }, COR_ZUMBI_CALCA);
+    DrawRectangle(cx - 1, cy - 1, 3, 9, COR_ZUMBI_OLHO);                         /* gravata */
+    DrawRectangle(cx + s * 5 - (s < 0 ? 14 : 0), cy - 3, 14, 4, COR_ZUMBI);
+    DrawCircle(cx + s * 19, cy - 1, 3, COR_ZUMBI);                              /* mao */
+    DrawRectangleLines(cx + s * 5 - (s < 0 ? 14 : 0), cy - 3, 14, 4, COR_CONTORNO);
+
+    /* cabeca */
+    int hy = cy - 9;
+    DrawCircle(cx, hy, 10, COR_ZUMBI);
+    DrawCircleLines(cx, hy, 10, COR_CONTORNO);
+    DrawLine(cx - 4, hy - 10, cx - 6, hy - 15, COR_CONTORNO);                   /* cabelo */
+    DrawLine(cx, hy - 10, cx, hy - 16, COR_CONTORNO);
+    DrawLine(cx + 4, hy - 10, cx + 6, hy - 15, COR_CONTORNO);
+
+    /* olhos esbugalhados, um maior que o outro */
+    DrawCircle(cx + s * 1, hy - 2, 4, WHITE);
+    DrawCircle(cx + s * 7, hy - 2, 3, WHITE);
+    DrawCircleLines(cx + s * 1, hy - 2, 4, COR_CONTORNO);
+    DrawCircleLines(cx + s * 7, hy - 2, 3, COR_CONTORNO);
+    DrawCircle(cx + s * 3, hy - 2, 1, COR_CONTORNO);
+    DrawCircle(cx + s * 8, hy - 2, 1, COR_CONTORNO);
+
+    /* boca com dentes */
+    DrawRectangle(cx + s * 2 - 4, hy + 4, 9, 4, COR_CONTORNO);
+    DrawRectangle(cx + s * 2 - 3, hy + 4, 2, 2, WHITE);
+    DrawRectangle(cx + s * 2 + 1, hy + 4, 2, 2, WHITE);
+}
+
 /* escreve um texto do HUD e devolve o x logo depois dele */
 static int escrever_hud(const char *texto, int x, int linha, Color cor)
 {
@@ -274,7 +346,7 @@ void render_jogo(const Jogo *j)
     desenhar_kits(j);
 
     for (int i = 0; i < j->qtd_zumbis; i++) {
-        desenhar_personagem(j->zumbis[i].pos, COR_ZUMBI, "Z");
+        desenhar_zumbi(&j->zumbis[i]);
     }
     desenhar_personagem(j->entregador.pos, COR_ENTREGADOR, "P");
 
