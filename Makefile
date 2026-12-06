@@ -39,7 +39,7 @@ teste:
 	./teste_mapa
 	$(CC) $(CFLAGS) src/jogo.c src/zumbi.c testes/stub_mapa.c testes/teste_jogo.c -o teste_jogo
 	./teste_jogo
-	$(CC) $(CFLAGS) src/jogo.c src/zumbi.c src/carregar.c testes/stub_mapa.c testes/teste_carregar.c -o teste_carregar
+	$(CC) $(CFLAGS) src/jogo.c src/zumbi.c src/salvar.c src/carregar.c testes/stub_mapa.c testes/teste_carregar.c -o teste_carregar
 	./teste_carregar
 	$(CC) $(CFLAGS) $(BASE) src/salvar.c src/carregar.c testes/teste_salvar.c -o teste_salvar
 	./teste_salvar

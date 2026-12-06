@@ -1,7 +1,7 @@
 //malu
 /* Testes da T15: carregar o save.
-   Como a T14 (salvar) pode nao estar pronta, este arquivo tem um gravador de teste
-   que segue o formato descrito em src/save.h. Rodar na raiz do projeto: make teste */
+   Os arquivos sao gravados pela T14 (jogo_salvar), entao o teste cobre o caminho
+   completo salvar -> carregar. Rodar na raiz do projeto: make teste */
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,34 +20,10 @@ static int falhas = 0;
 
 #define ARQ "teste_save.bin"
 
-/* Gravador de teste (a versao oficial e a T14, da pessoa D). */
+/* Grava com a funcao oficial da T14 (src/salvar.c). */
 static bool gravar(const Jogo *j, const char *caminho)
 {
-    CabecalhoSave cab;
-    memset(&cab, 0, sizeof(cab));
-    memcpy(cab.assinatura, SAVE_ASSINATURA, sizeof(cab.assinatura));
-    cab.versao = SAVE_VERSAO;
-    cab.numero_fase = j->numero_fase;
-    cab.vidas = j->vidas;
-    cab.pontos = j->pontos;
-    cab.pontos_entrada_fase = j->pontos_entrada_fase;
-    cab.tempo_limite = j->tempo_limite;
-    cab.tempo_restante = j->tempo_restante;
-    cab.relogio_portoes = j->relogio_portoes;
-    cab.qtd_kits = j->qtd_kits;
-    cab.qtd_zumbis = j->qtd_zumbis;
-
-    FILE *f = fopen(caminho, "wb");
-    if (f == NULL) return false;
-    bool ok = fwrite(&cab, sizeof(cab), 1, f) == 1 &&
-              fwrite(&j->entregador, sizeof(Entregador), 1, f) == 1;
-    for (int i = 0; ok && i < LINHAS; i++) {
-        ok = fwrite(j->mapa[i], sizeof(Celula), COLUNAS, f) == COLUNAS;
-    }
-    ok = ok && fwrite(j->kits, sizeof(Kit), (size_t)j->qtd_kits, f) == (size_t)j->qtd_kits;
-    ok = ok && fwrite(j->zumbis, sizeof(Zumbi), (size_t)j->qtd_zumbis, f) == (size_t)j->qtd_zumbis;
-    fclose(f);
-    return ok;
+    return jogo_salvar(j, caminho);
 }
 
 static void alterar_byte(const char *caminho, long posicao, unsigned char valor)
@@ -174,6 +150,50 @@ int main(void)
     CHECK(!jogo_carregar_save(&b, ARQ), "pilha com id invalido retorna false");
     CHECK(b.mapa == mapa_b && b.pontos == pontos_b, "estado intacto (conteudo invalido)");
     a.entregador.pilha[0] = 1;
+
+    /* saves bem formados, mas com dados que o jogo nunca geraria */
+    a.kits[1].estado = KIT_NO_CHAO;        /* pilha aponta para kit que nao esta transportado */
+    gravar(&a, ARQ);
+    CHECK(!jogo_carregar_save(&b, ARQ), "pilha que nao bate com o estado dos kits retorna false");
+    CHECK(b.mapa == mapa_b && b.pontos == pontos_b, "estado intacto (pilha incoerente)");
+    a.kits[1].estado = KIT_TRANSPORTADO;
+
+    a.kits[2].estado = KIT_TRANSPORTADO;   /* kit transportado que nao esta na pilha */
+    gravar(&a, ARQ);
+    CHECK(!jogo_carregar_save(&b, ARQ), "kit transportado fora da pilha retorna false");
+    a.kits[2].estado = KIT_NO_CHAO;
+
+    a.entregador.qtd_pilha = 2;            /* o mesmo kit duas vezes na pilha */
+    a.entregador.pilha[1] = 1;
+    a.kits[2].estado = KIT_TRANSPORTADO;   /* contagem bate (2 e 2), mas o id 1 repete */
+    gravar(&a, ARQ);
+    CHECK(!jogo_carregar_save(&b, ARQ), "kit repetido na pilha retorna false");
+    a.entregador.qtd_pilha = 1;
+    a.kits[2].estado = KIT_NO_CHAO;
+
+    {
+        unsigned int bits = 0x7fc00000u;   /* NaN */
+        float nan;
+        memcpy(&nan, &bits, sizeof(nan));
+        a.entregador.tempo_desde_passo = nan;
+        gravar(&a, ARQ);
+        CHECK(!jogo_carregar_save(&b, ARQ), "intervalo do entregador NaN retorna false");
+        a.entregador.tempo_desde_passo = 0.2f;
+        a.zumbis[0].tempo_desde_passo = -1.0f;
+        gravar(&a, ARQ);
+        CHECK(!jogo_carregar_save(&b, ARQ), "intervalo de zumbi negativo retorna false");
+        a.zumbis[0].tempo_desde_passo = 0.25f;
+    }
+
+    a.entregador.pos = (Pos){0, 0};        /* canto: parede */
+    gravar(&a, ARQ);
+    CHECK(!jogo_carregar_save(&b, ARQ), "entregador dentro da parede retorna false");
+    a.entregador.pos = (Pos){5, 7};
+
+    gravar(&a, ARQ);
+    CHECK(jogo_carregar_save(&b, ARQ) && b.pontos == 300, "apos corrigir os dados o save volta a carregar");
+    pontos_b = b.pontos;
+    mapa_b = b.mapa;
 
     printf("3) Carregar varias vezes (sem vazar)\n");
     gravar(&a, ARQ);

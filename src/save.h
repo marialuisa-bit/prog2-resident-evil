@@ -34,7 +34,7 @@ typedef struct {
 /* T14 (pessoa D): grava *j em 'caminho'. Retorna false se qualquer escrita falhar. */
 bool jogo_salvar(const Jogo *j, const char *caminho);
 
-/* T15 (vou fzr dps): le 'caminho' e substitui a partida em *j.
+/* T15 (pessoa E): le 'caminho' e substitui a partida em *j.
    Se falhar por qualquer motivo, retorna false e *j fica intacto
    (apenas a mensagem do HUD muda). */
 bool jogo_carregar_save(Jogo *j, const char *caminho);

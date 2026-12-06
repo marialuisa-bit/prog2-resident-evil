@@ -12,12 +12,48 @@ static bool pos_valida(Pos p)
     return p.linha >= 0 && p.linha < LINHAS && p.coluna >= 0 && p.coluna < COLUNAS;
 }
 
+/* Intervalo parcial de movimento: finito e nao negativo (descarta NaN e infinito,
+   que deixariam o personagem parado para sempre). */
+static bool intervalo_valido(float t)
+{
+    return t >= 0.0f && t < 1000000.0f;
+}
+
+/* A pilha do entregador precisa bater com o estado dos kits: so os kits da pilha
+   estao KIT_TRANSPORTADO, e nenhum aparece duas vezes. */
+static bool pilha_coerente(const Jogo *n)
+{
+    const Entregador *e = &n->entregador;
+    int transportados = 0;
+
+    for (int i = 0; i < n->qtd_kits; i++) {
+        if (n->kits[i].estado == KIT_TRANSPORTADO) {
+            transportados++;
+        }
+    }
+    if (transportados != e->qtd_pilha) {
+        return false;
+    }
+    for (int i = 0; i < e->qtd_pilha; i++) {
+        if (n->kits[e->pilha[i]].estado != KIT_TRANSPORTADO) {
+            return false;
+        }
+        for (int k = 0; k < i; k++) {
+            if (e->pilha[k] == e->pilha[i]) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 /* Confere se os dados lidos fazem sentido (evita indices fora dos limites). */
 static bool conteudo_valido(const Jogo *n)
 {
     const Entregador *e = &n->entregador;
 
-    if (!pos_valida(e->pos) || !pos_valida(e->pos_anterior) || !pos_valida(e->pos_inicial)) {
+    if (!pos_valida(e->pos) || !pos_valida(e->pos_anterior) || !pos_valida(e->pos_inicial) ||
+        !intervalo_valido(e->tempo_desde_passo)) {
         return false;
     }
     if (e->qtd_pilha < 0 || e->qtd_pilha > MAX_PILHA) {
@@ -43,10 +79,18 @@ static bool conteudo_valido(const Jogo *n)
             return false;
         }
     }
+    if (!pilha_coerente(n)) {
+        return false;
+    }
+    if (n->mapa[e->pos.linha][e->pos.coluna] == CEL_PAREDE) {
+        return false;
+    }
     for (int i = 0; i < n->qtd_zumbis; i++) {
         const Zumbi *z = &n->zumbis[i];
         if (!pos_valida(z->pos) || !pos_valida(z->pos_anterior) || !pos_valida(z->pos_inicial) ||
-            (unsigned int)z->dir > (unsigned int)DIR_DIREITA) {
+            (unsigned int)z->dir > (unsigned int)DIR_DIREITA ||
+            !intervalo_valido(z->tempo_desde_passo) ||
+            n->mapa[z->pos.linha][z->pos.coluna] == CEL_PAREDE) {
             return false;
         }
     }
