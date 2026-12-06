@@ -30,9 +30,10 @@ Grade de 20x40 blocos de 40 px, com HUD de 80 px embaixo (janela de 1600x880).
 Se o monitor for menor, a janela abre reduzida proporcionalmente. Ela também pode ser
 redimensionada ou maximizada: o jogo acompanha sem distorcer, com faixas pretas nas sobras.
 - Paredes: blocos azul-escuros.
-- Entregador: círculo amarelo P. Zumbis: círculos verdes Z.
+- Entregador: círculo amarelo P.
+- Zumbis: desenho animado de pé, com paletó rasgado, gravata, olhos esbugalhados e braços esticados para onde andam.
 - Kits: quadrados pequenos a/b/c. Abrigos: quadrados grandes A/B/C (azul, laranja e roxo).
-- Portões: quadrado claro D quando abertos, grade vermelha quando fechados.
+- Portões: entre dois pilares de pedra; abertos mostram a grade levantada e a passagem iluminada de verde; fechados mostram a grade de ferro com cadeado amarelo e luz vermelha.
 - Saída S: cinza quando bloqueada, verde quando liberada.
 - Abrigo ou saída ocupados ganham contorno vermelho.
 - HUD: vidas, pontos, fase, tempo, kits pendentes, avisos, carga (da base para o topo,
