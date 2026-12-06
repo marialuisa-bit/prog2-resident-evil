@@ -285,6 +285,73 @@ int main(void)
 
     jogo_destruir(&j);
 
+    printf("11) Extra: zumbis inteligentes perseguem no mesmo corredor\n");
+    /* zumbi em (5,5) indo para cima, com o passo prestes a acontecer */
+    #define PREPARAR(lig, el, ec) do { montar_arena(&j, 1);                        \
+        j.zumbis_inteligentes = (lig);                                              \
+        j.entregador.pos = (Pos){ (el), (ec) };                                     \
+        j.zumbis[0].pos = j.zumbis[0].pos_anterior = (Pos){ 5, 5 };                 \
+        j.zumbis[0].dir = DIR_CIMA; j.zumbis[0].tempo_desde_passo = 0.49f; } while (0)
+
+    PREPARAR(false, 5, 10);
+    zumbis_atualizar(&j, 0.02f);
+    CHECK(pos_igual(j.zumbis[0].pos, (Pos){4, 5}), "desligado: segue a propria direcao (cima)");
+    jogo_destruir(&j);
+
+    PREPARAR(true, 5, 10);
+    zumbis_atualizar(&j, 0.02f);
+    CHECK(pos_igual(j.zumbis[0].pos, (Pos){5, 6}), "ligado, mesma linha: anda para o entregador (direita)");
+    jogo_destruir(&j);
+
+    PREPARAR(true, 5, 2);
+    zumbis_atualizar(&j, 0.02f);
+    CHECK(pos_igual(j.zumbis[0].pos, (Pos){5, 4}), "ligado, entregador a esquerda: anda para a esquerda");
+    jogo_destruir(&j);
+
+    PREPARAR(true, 12, 5);
+    zumbis_atualizar(&j, 0.02f);
+    CHECK(pos_igual(j.zumbis[0].pos, (Pos){6, 5}), "ligado, mesma coluna: anda para baixo");
+    jogo_destruir(&j);
+
+    PREPARAR(true, 8, 9);
+    zumbis_atualizar(&j, 0.02f);
+    CHECK(pos_igual(j.zumbis[0].pos, (Pos){4, 5}), "ligado, fora da linha e da coluna: nao persegue");
+    jogo_destruir(&j);
+
+    PREPARAR(true, 5, 10);
+    j.mapa[5][7] = CEL_PAREDE;
+    zumbis_atualizar(&j, 0.02f);
+    CHECK(pos_igual(j.zumbis[0].pos, (Pos){4, 5}), "parede no caminho: nao persegue");
+    jogo_destruir(&j);
+
+    PREPARAR(true, 5, 10);
+    j.mapa[5][7] = CEL_PORTAO;
+    j.relogio_portoes = DURACAO_PORTAO + 1.0f;      /* portoes fechados */
+    zumbis_atualizar(&j, 0.02f);
+    CHECK(pos_igual(j.zumbis[0].pos, (Pos){4, 5}), "portao fechado no caminho: nao persegue");
+    jogo_destruir(&j);
+
+    PREPARAR(true, 5, 10);
+    j.mapa[5][7] = CEL_PORTAO;
+    j.relogio_portoes = 0.0f;                       /* portoes abertos */
+    zumbis_atualizar(&j, 0.02f);
+    CHECK(pos_igual(j.zumbis[0].pos, (Pos){5, 6}), "portao aberto no caminho: persegue");
+    jogo_destruir(&j);
+
+    PREPARAR(true, 5, 10);
+    zumbis_atualizar(&j, 0.02f);                    /* passo para (5,6) */
+    zumbis_atualizar(&j, 0.40f);
+    CHECK(pos_igual(j.zumbis[0].pos, (Pos){5, 6}), "perseguindo, continua 1 bloco a cada 0,5 s");
+    zumbis_atualizar(&j, 0.10f);
+    CHECK(pos_igual(j.zumbis[0].pos, (Pos){5, 7}), "e da o proximo passo no tempo certo");
+    jogo_destruir(&j);
+
+    PREPARAR(true, 5, 5);
+    zumbis_atualizar(&j, 0.02f);
+    CHECK(pos_igual(j.zumbis[0].pos, (Pos){4, 5}), "na mesma celula do entregador: segue como antes");
+    jogo_destruir(&j);
+    #undef PREPARAR
+
     printf("\n%s (%d falha(s))\n", falhas == 0 ? "TODOS OS TESTES PASSARAM" : "HA FALHAS", falhas);
     return falhas == 0 ? 0 : 1;
 }

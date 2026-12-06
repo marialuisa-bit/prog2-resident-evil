@@ -16,6 +16,7 @@ ResultadoMenu menu_atualizar(Jogo *j, float dt)
     else if (IsKeyPressed(KEY_S)) acao = ACAO_SALVAR;
     else if (IsKeyPressed(KEY_V)) acao = ACAO_VOLTAR;
     else if (IsKeyPressed(KEY_Q)) acao = ACAO_SAIR;
+    else if (IsKeyPressed(KEY_I)) acao = ACAO_ZUMBIS_INTELIGENTES;
 
     return menu_executar(j, acao, SAVE_ARQUIVO);
 }
@@ -42,12 +43,14 @@ void menu_desenhar(const Jogo *j)
     desenhar_opcao("S - Salvar jogo",   360, pode);
     desenhar_opcao("V - Voltar ao jogo", 410, pode);
     desenhar_opcao("H - Como jogar",    460, true);
-    desenhar_opcao("Q - Sair",          510, true);
+    desenhar_opcao(j->zumbis_inteligentes ? "I - Zumbis inteligentes: SIM" : "I - Zumbis inteligentes: NAO",
+                   510, true);
+    desenhar_opcao("Q - Sair",          560, true);
 
-    texto_centralizado("Controles", 600, 24, YELLOW);
-    texto_centralizado("Setas ou WASD: mover", 640, 20, RAYWHITE);
-    texto_centralizado("ESPACO: coletar / entregar kit", 670, 20, RAYWHITE);
-    texto_centralizado("TAB: abrir o menu durante o jogo", 700, 20, RAYWHITE);
+    texto_centralizado("Controles", 640, 24, YELLOW);
+    texto_centralizado("Setas ou WASD: mover", 680, 20, RAYWHITE);
+    texto_centralizado("ESPACO: coletar / entregar kit", 710, 20, RAYWHITE);
+    texto_centralizado("TAB: abrir o menu durante o jogo", 740, 20, RAYWHITE);
 
     if (j->tempo_mensagem > 0.0f && j->mensagem[0] != '\0') {
         texto_centralizado(j->mensagem, 780, 24, YELLOW);

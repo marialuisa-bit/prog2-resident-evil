@@ -95,6 +95,10 @@ typedef struct {
 
     char  mensagem[MAX_MSG];     /* aviso para o HUD (sem acentos: fonte padrao da raylib) */
     float tempo_mensagem;        /* quanto tempo ainda mostrar a mensagem */
+
+    /* extra opcional (spec secao 3): zumbis perseguem o entregador no mesmo corredor.
+       Desligado por padrao; nao faz parte do save (eh uma opcao do menu) */
+    bool  zumbis_inteligentes;
 } Jogo;
 
 #endif

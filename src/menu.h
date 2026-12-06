@@ -13,7 +13,8 @@ typedef enum {
     ACAO_CARREGAR,
     ACAO_SALVAR,
     ACAO_VOLTAR,
-    ACAO_SAIR
+    ACAO_SAIR,
+    ACAO_ZUMBIS_INTELIGENTES   /* extra opcional (spec secao 3): liga ou desliga a perseguicao */
 } AcaoMenu;
 
 /* O que o laco principal deve fazer depois de chamar o menu. */
@@ -34,6 +35,7 @@ bool menu_pode_salvar_voltar(const Jogo *j);
    - SALVAR: jogo_salvar(caminho_save); avisa "Jogo salvo" ou o erro.
    - VOLTAR: ir para o jogo (so se houver partida ativa).
    - SAIR: pede para encerrar o programa.
+   - ZUMBIS_INTELIGENTES: liga ou desliga os zumbis que perseguem (extra). O menu continua aberto.
    Os avisos vao para j->mensagem (jogo_definir_mensagem). */
 ResultadoMenu menu_executar(Jogo *j, AcaoMenu acao, const char *caminho_save);
 

@@ -22,7 +22,10 @@ void zumbis_inicializar(Jogo *j);
 /* Atualiza 'pos_anterior' no inicio do frame (spec 2.11) e avanca o
    temporizador de movimento em 'dt'. A cada INTERVALO_ZUMBI (0,5 s = 2 blocos/s),
    executa 1 passo seguindo em frente, evitando reversao imediata e permitindo
-   retorno apenas em becos sem saida (spec 2.9). */
+   retorno apenas em becos sem saida (spec 2.9).
+   Extra opcional (spec secao 3): com j->zumbis_inteligentes ligado, o zumbi que enxerga o
+   entregador na mesma linha ou coluna, sem parede nem portao fechado no caminho, anda na
+   direcao dele. A velocidade continua sendo 2 blocos/s. */
 void zumbis_atualizar(Jogo *j, float dt);
 
 #endif

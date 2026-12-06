@@ -43,6 +43,12 @@ ResultadoMenu menu_executar(Jogo *j, AcaoMenu acao, const char *caminho_save)
     case ACAO_SAIR:
         return MENU_SAIR;
 
+    case ACAO_ZUMBIS_INTELIGENTES:
+        j->zumbis_inteligentes = !j->zumbis_inteligentes;
+        jogo_definir_mensagem(j, j->zumbis_inteligentes ? "Zumbis inteligentes: LIGADOS"
+                                                        : "Zumbis inteligentes: desligados");
+        return MENU_CONTINUA;
+
     case ACAO_NENHUMA:
     default:
         return MENU_CONTINUA;
