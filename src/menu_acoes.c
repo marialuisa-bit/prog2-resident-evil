@@ -18,7 +18,8 @@ ResultadoMenu menu_executar(Jogo *j, AcaoMenu acao, const char *caminho_save)
 
     case ACAO_CARREGAR:
         /* Se falhar, jogo_carregar_save deixa a partida atual intacta e avisa o erro. */
-        return jogo_carregar_save(j, caminho_save) ? MENU_FECHAR : MENU_CONTINUA;
+                jogo_carregar_save(j, caminho_save);
+       		 return MENU_CONTINUA;
 
     case ACAO_SALVAR:
         if (!menu_pode_salvar_voltar(j)) {

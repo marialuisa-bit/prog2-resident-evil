@@ -57,7 +57,7 @@ int main(void)
 
     jogo.pontos = 0;
     jogo.vidas = 1;
-    CHECK(menu_executar(&jogo, ACAO_CARREGAR, ARQ) == MENU_FECHAR, "Carregar vai para o jogo");
+    CHECK(menu_executar(&jogo, ACAO_CARREGAR, ARQ) == MENU_CONTINUA, "Carregar: menu continua aberto");
     CHECK(jogo.ativo && jogo.pontos == 300 && jogo.vidas == 2, "Carregar restaura pontos e vidas do save");
 
     printf("5) Falha ao salvar nao derruba nada\n");
