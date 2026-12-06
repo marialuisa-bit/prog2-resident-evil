@@ -246,9 +246,8 @@ int main(void)
                 if (tela == TELA_INICIAIS) {
                     iniciais_iniciar(&iniciais);
                 }
-                audio_eventos(&audio, pilha_antes, vidas_antes, &jogo);
                 audio_eventos(&audio, pilha_antes, vidas_antes, saida_antes, &jogo);
-                if (tela == TELA_VITORIA) {
+                if (tela == TELA_INICIAIS) {       /* a partida acabou de ser vencida */
                     audio_vitoria(&audio);
                 }
                 break;
@@ -261,7 +260,6 @@ int main(void)
         desenhar_tela(&jogo, tela, quadro, &ranking, &iniciais);
         audio_musica(&audio, &jogo, tela == TELA_JOGO);
         audio_aplicar_mudo(&audio, &jogo);
-        desenhar_tela(&jogo, tela, quadro);
     }
 
     UnloadRenderTexture(quadro);
