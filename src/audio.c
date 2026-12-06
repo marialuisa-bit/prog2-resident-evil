@@ -16,12 +16,12 @@
 #define FORMATO_MUSICA      "audio/mapa%d musica.wav"
 
 /* ---- Para mudar o volume: 0.0 = mudo, 1.0 = normal ---- */
-#define VOLUME_COLETA          0.8f
-#define VOLUME_DANO            1.0f
-#define VOLUME_KIT_ENTREGUE    0.9f
-#define VOLUME_SAIDA_LIBERADA  0.9f
+#define VOLUME_COLETA          0.7f
+#define VOLUME_DANO            0.8f
+#define VOLUME_KIT_ENTREGUE    0.8f
+#define VOLUME_SAIDA_LIBERADA  1.0f
 #define VOLUME_VITORIA         1.0f
-#define VOLUME_MUSICA          0.4f     /* mais baixa para nao cobrir os efeitos */
+#define VOLUME_MUSICA          0.3f     /* mais baixa para nao cobrir os efeitos */
 
 /* carrega um som e ajusta o volume; sem o arquivo, o Sound fica "nao carregado" */
 static Sound carregar_som(const char *arquivo, float volume)
