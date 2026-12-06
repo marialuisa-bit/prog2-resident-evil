@@ -43,7 +43,7 @@ O programa abre no menu e tem as telas de menu, jogo, vitória e derrota. Movime
 usam o tempo decorrido entre quadros (GetFrameTime), e o menu pausa toda a simulação.
 Ordem de cada atualização: portões, movimentos, tempo esgotado ou colisão, coleta/entrega e evacuação.
 
-Ainda falta integrar: detecção de contato com zumbis e o menu completo (carregar e salvar).
+Ainda falta integrar: detecção de contato com zumbis.
 
 ## Portões
 Todos os portões seguem o mesmo ciclo: 4 s abertos e 4 s fechados, começando abertos.
@@ -55,7 +55,7 @@ por falta de tempo começa com os portões abertos.
 - Setas / WASD: mover (com várias teclas, a prioridade é cima > baixo > esquerda > direita)
 - ESPAÇO: coletar / entregar
 - TAB: abrir o menu (pausa)
-- Menu: N novo jogo, V voltar, Q sair (C carregar e S salvar ainda não disponíveis)
+- Menu: N novo jogo, C carregar, S salvar, V voltar, Q sair (S e V só com partida ativa)
 - Vitória ou derrota: ENTER volta ao menu
 
 ## Organização dos arquivos
@@ -73,10 +73,14 @@ por falta de tempo começa com os portões abertos.
 * main.c - Pedro Lucas
 * mapa.c - Maria Luisa
 * mapa.h - Maria Luisa
+* menu.c - Miguel
+* menu.h - Miguel
+* menu_acoes.c - Miguel
 * portao.c - Pedro Lucas
 * portao.h - Pedro Lucas
 * render.c - Pedro Lucas
 * render.h - Pedro Lucas
+* salvar.c - Miguel
 * save.h - Maria Luisa
 * tipos.h - Maria Luisa
 * zumbi.c - Yago Pedro

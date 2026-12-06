@@ -13,6 +13,7 @@
 #include "fase.h"
 #include "portao.h"
 #include "escala.h"
+#include "menu.h"
 
 /* em qual tela o programa esta */
 typedef enum {
@@ -65,19 +66,14 @@ static Tela atualizar_partida(Jogo *j, float dt)
     }
 }
 
-/* Menu PROVISORIO, so para o laco funcionar. A T13 completa (C, S etc.). */
+/* Menu completo (T13): N novo jogo, C carregar, S salvar, V voltar, Q sair. */
 static Tela atualizar_menu(Jogo *j)
 {
-    if (IsKeyPressed(KEY_N)) {
-        return jogo_nova_partida(j) ? TELA_JOGO : TELA_MENU;
+    switch (menu_atualizar(j, GetFrameTime())) {
+        case MENU_FECHAR: return TELA_JOGO;
+        case MENU_SAIR:   return TELA_SAIR;
+        default:          return TELA_MENU;
     }
-    if (j->ativo && IsKeyPressed(KEY_V)) {
-        return TELA_JOGO;
-    }
-    if (IsKeyPressed(KEY_Q)) {
-        return TELA_SAIR;
-    }
-    return TELA_MENU;
 }
 
 /* vitoria e derrota: ENTER volta ao menu */
@@ -98,13 +94,7 @@ static void escrever_centralizado(const char *texto, int y, int tamanho, Color c
 
 static void desenhar_menu(const Jogo *j)
 {
-    escrever_centralizado("RESIDENT EVIL", 200, 60, RED);
-    escrever_centralizado("N - Novo Jogo", 340, 30, RAYWHITE);
-    if (j->ativo) {
-        escrever_centralizado("V - Voltar", 390, 30, RAYWHITE);
-    }
-    escrever_centralizado("Q - Sair", 440, 30, RAYWHITE);
-    escrever_centralizado(j->mensagem, 540, 20, YELLOW);
+    menu_desenhar(j);
 }
 
 static void desenhar_fim(const Jogo *j, const char *titulo, Color cor)
