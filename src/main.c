@@ -15,6 +15,7 @@
 #include "portao.h"
 #include "escala.h"
 #include "menu.h"
+#include "audio.h"
 #include "ajuda.h"
 
 /* em qual tela o programa esta */
@@ -174,6 +175,9 @@ int main(void)
     SetExitKey(KEY_NULL);               /* ESC nao fecha o jogo sem querer */
     SetTargetFPS(60);
 
+    Audio audio;
+    audio_iniciar(&audio);              /* depois de InitWindow; sem o arquivo, segue sem som */
+
     /* tudo eh desenhado aqui no tamanho de referencia (spec 2.5) */
     RenderTexture2D quadro = LoadRenderTexture(LARGURA_JANELA, ALTURA_JANELA);
     SetTextureFilter(quadro.texture, TEXTURE_FILTER_BILINEAR);   /* texto legivel reduzido */
@@ -185,6 +189,13 @@ int main(void)
     while (tela != TELA_SAIR && !WindowShouldClose()) {
         switch (tela) {
             case TELA_MENU: tela = atualizar_menu(&jogo);                    break;
+            case TELA_JOGO: {
+                int pilha_antes = jogo.entregador.qtd_pilha;
+                int vidas_antes = jogo.vidas;
+                tela = atualizar_partida(&jogo, GetFrameTime());
+                audio_eventos(&audio, pilha_antes, vidas_antes, &jogo);
+                break;
+            }
             case TELA_JOGO: tela = atualizar_partida(&jogo, GetFrameTime()); break;
             case TELA_AJUDA: tela = atualizar_ajuda();                       break;
             default:        tela = atualizar_fim(&jogo, tela);               break;
@@ -193,6 +204,7 @@ int main(void)
     }
 
     UnloadRenderTexture(quadro);
+    audio_encerrar(&audio);             /* antes de CloseWindow */
     jogo_destruir(&jogo);
     CloseWindow();
     return 0;
