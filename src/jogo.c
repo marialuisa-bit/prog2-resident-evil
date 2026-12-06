@@ -125,6 +125,7 @@ bool jogo_nova_partida(Jogo *j)
         return false;
     }
 
+    novo.zumbis_inteligentes = j->zumbis_inteligentes;   /* opcao do menu: continua valendo */
     jogo_destruir(j);   /* libera a partida antiga */
     *j = novo;          /* 'novo' nao e mais usado: os ponteiros agora pertencem a *j */
     return true;

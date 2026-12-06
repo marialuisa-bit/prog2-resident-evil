@@ -69,6 +69,10 @@ void ajuda_desenhar(void)
     y = linha("Fique em cima do abrigo e aperte ESPACO para entregar.", COL_ESQ, y);
     y = linha("O abrigo precisa ser do mesmo tipo que o kit do topo.", COL_ESQ, y);
 
+    y = titulo("Extra: zumbis inteligentes (tecla I no menu)", COL_ESQ, y + 14);
+    y = linha("Ligado, o zumbi que ve voce na mesma linha ou coluna, sem parede", COL_ESQ, y);
+    linha("ou portao fechado no caminho, anda na sua direcao. Comeca desligado.", COL_ESQ, y);
+
     /* ---- coluna da direita ---- */
     y = titulo("Velocidade do entregador (depende da carga)", COL_DIR, 110);
     y = tecla("Sem kits", "4 blocos por segundo", COL_DIR, y);
@@ -96,7 +100,7 @@ void ajuda_desenhar(void)
     y = linha("Zerou as vidas: derrota. No menu, S salva e C carrega.", COL_DIR, y);
 
     /* legenda do mapa, na base da tela */
-    int ly = 690;
+    int ly = 770;
     DrawText("Legenda:", COL_ESQ, ly, TAM_TEXTO, YELLOW);
     amostra(COL_ESQ + 110, ly - 2, (Color){ 255, 221, 87, 255 }, "P");
     DrawText("entregador", COL_ESQ + 140, ly, TAM_TEXTO, RAYWHITE);
@@ -106,11 +110,11 @@ void ajuda_desenhar(void)
     DrawText("kit", COL_ESQ + 450, ly, TAM_TEXTO, RAYWHITE);
     amostra(COL_ESQ + 510, ly - 2, (Color){ 72, 190, 232, 255 }, "A");
     DrawText("abrigo", COL_ESQ + 540, ly, TAM_TEXTO, RAYWHITE);
-    amostra(COL_ESQ + 110, ly + 40, (Color){ 175, 235, 225, 255 }, "D");
-    DrawText("portao", COL_ESQ + 140, ly + 42, TAM_TEXTO, RAYWHITE);
-    amostra(COL_ESQ + 290, ly + 40, (Color){ 160, 164, 170, 255 }, "S");
-    DrawText("saida (verde quando liberada)", COL_ESQ + 320, ly + 42, TAM_TEXTO, RAYWHITE);
+    amostra(COL_ESQ + 110, ly + 30, (Color){ 175, 235, 225, 255 }, "D");
+    DrawText("portao", COL_ESQ + 140, ly + 32, TAM_TEXTO, RAYWHITE);
+    amostra(COL_ESQ + 290, ly + 30, (Color){ 160, 164, 170, 255 }, "S");
+    DrawText("saida (verde quando liberada)", COL_ESQ + 320, ly + 32, TAM_TEXTO, RAYWHITE);
 
     const char *voltar = "ENTER, ESC ou H - voltar ao menu";
-    DrawText(voltar, (LARGURA_JANELA - MeasureText(voltar, 22)) / 2, ALTURA_JANELA - 50, 22, GRAY);
+    DrawText(voltar, (LARGURA_JANELA - MeasureText(voltar, 22)) / 2, ALTURA_JANELA - 38, 22, GRAY);
 }

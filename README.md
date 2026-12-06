@@ -58,6 +58,7 @@ por falta de tempo começa com os portões abertos.
 - TAB: abrir o menu (pausa)
 - Menu: N novo jogo, C carregar, S salvar, V voltar, Q sair (S e V só com partida ativa)
 - Menu: H abre a tela "Como jogar" (controles, regras, velocidades e pontuação). ENTER, ESC ou H voltam ao menu
+- Menu: I liga ou desliga os "zumbis inteligentes" (extra opcional, começa desligado)
 - Vitória ou derrota: ENTER volta ao menu
 
 ## Organização dos arquivos
@@ -99,6 +100,12 @@ por falta de tempo começa com os portões abertos.
 No menu, a tecla H abre uma tela com o objetivo, os controles, as regras de coleta e entrega,
 as velocidades do entregador por carga (4, 3, 2 e 1 bloco por segundo), zumbis, portões,
 pontuação, vidas, tempo, fases e a legenda do mapa. Ela não afeta a partida em andamento.
+
+## Extra: zumbis inteligentes
+Opcional, desligado por padrão (o jogo normal segue a seção 2.9 da especificação). Com a tecla I no menu,
+os zumbis que estiverem na mesma linha ou coluna do entregador, sem parede nem portão fechado no caminho,
+passam a andar na direção dele. A velocidade continua sendo 2 blocos por segundo e o contato segue as mesmas regras.
+A opção vale para novo jogo e carregar, mas não é gravada no save.
 
 ## Formato do mapa e do save
 Mapa (mapa1.txt, mapa2.txt, ...): a primeira linha é o tempo limite em segundos, seguida de

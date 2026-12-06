@@ -60,8 +60,41 @@ static Direcao escolher_direcao(const Jogo *j, Pos pos, Direcao dir_atual)
     return DIR_NENHUMA;
 }
 
+/* Extra (spec secao 3): se o zumbi esta na mesma linha ou coluna do entregador e todas as
+   celulas entre os dois (e a do entregador) sao transitaveis para ele, devolve a direcao
+   do entregador. Paredes e portoes fechados cortam a visao. Senao, DIR_NENHUMA. */
+static Direcao direcao_do_entregador(const Jogo *j, Pos pos)
+{
+    Pos alvo = j->entregador.pos;
+    Direcao d = DIR_NENHUMA;
+
+    if (alvo.linha == pos.linha && alvo.coluna != pos.coluna) {
+        d = (alvo.coluna > pos.coluna) ? DIR_DIREITA : DIR_ESQUERDA;
+    } else if (alvo.coluna == pos.coluna && alvo.linha != pos.linha) {
+        d = (alvo.linha > pos.linha) ? DIR_BAIXO : DIR_CIMA;
+    } else {
+        return DIR_NENHUMA;
+    }
+
+    for (Pos p = proxima_posicao(pos, d); ; p = proxima_posicao(p, d)) {
+        if (!zumbi_celula_transitavel(j, p)) {
+            return DIR_NENHUMA;
+        }
+        if (p.linha == alvo.linha && p.coluna == alvo.coluna) {
+            return d;
+        }
+    }
+}
+
 static void zumbi_executar_passo(const Jogo *j, Zumbi *z)
 {
+    if (j->zumbis_inteligentes) {
+        Direcao perseguir = direcao_do_entregador(j, z->pos);
+        if (perseguir != DIR_NENHUMA) {
+            z->dir = perseguir;     /* o passo abaixo anda na direcao do entregador */
+        }
+    }
+
     if (z->dir != DIR_NENHUMA) {
         Pos frente = proxima_posicao(z->pos, z->dir);
         if (zumbi_celula_transitavel(j, frente)) {

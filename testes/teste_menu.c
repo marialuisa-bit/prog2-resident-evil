@@ -82,6 +82,20 @@ int main(void)
     CHECK(menu_executar(&jogo, ACAO_VOLTAR, ARQ) == MENU_CONTINUA, "Voltar sem partida ativa eh ignorado");
     CHECK(menu_executar(&jogo, ACAO_NOVO_JOGO, ARQ) == MENU_FECHAR, "Novo jogo recomeca");
 
+    printf("9) Zumbis inteligentes: liga e desliga, e a opcao sobrevive a novo jogo e a carregar\n");
+    CHECK(!jogo.zumbis_inteligentes, "Comeca desligado");
+    CHECK(menu_executar(&jogo, ACAO_ZUMBIS_INTELIGENTES, ARQ) == MENU_CONTINUA && jogo.zumbis_inteligentes,
+          "I liga e o menu continua aberto");
+    CHECK(strcmp(jogo.mensagem, "Zumbis inteligentes: LIGADOS") == 0, "Avisa que ligou");
+    menu_executar(&jogo, ACAO_NOVO_JOGO, ARQ);
+    CHECK(jogo.zumbis_inteligentes, "Novo jogo mantem a opcao");
+    menu_executar(&jogo, ACAO_SALVAR, ARQ);
+    menu_executar(&jogo, ACAO_CARREGAR, ARQ);
+    CHECK(jogo.zumbis_inteligentes, "Carregar mantem a opcao");
+    menu_executar(&jogo, ACAO_ZUMBIS_INTELIGENTES, ARQ);
+    CHECK(!jogo.zumbis_inteligentes && strcmp(jogo.mensagem, "Zumbis inteligentes: desligados") == 0,
+          "I de novo desliga");
+
     jogo_destruir(&jogo);
     CHECK(jogo.mapa == NULL && jogo.kits == NULL && jogo.zumbis == NULL, "Memoria liberada no fim");
     remove(ARQ);
