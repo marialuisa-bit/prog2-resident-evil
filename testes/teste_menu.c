@@ -96,6 +96,18 @@ int main(void)
     CHECK(!jogo.zumbis_inteligentes && strcmp(jogo.mensagem, "Zumbis inteligentes: desligados") == 0,
           "I de novo desliga");
 
+    printf("10) Som: liga e desliga (mutado), e a opcao sobrevive a novo jogo e a carregar\n");
+    CHECK(!jogo.som_mudo, "Comeca com som ligado");
+    CHECK(menu_executar(&jogo, ACAO_SOM, ARQ) == MENU_CONTINUA && jogo.som_mudo, "M muta e o menu continua aberto");
+    CHECK(strcmp(jogo.mensagem, "Som mutado") == 0, "Avisa que mutou");
+    menu_executar(&jogo, ACAO_NOVO_JOGO, ARQ);
+    CHECK(jogo.som_mudo, "Novo jogo mantem o som mutado");
+    menu_executar(&jogo, ACAO_SALVAR, ARQ);
+    menu_executar(&jogo, ACAO_CARREGAR, ARQ);
+    CHECK(jogo.som_mudo, "Carregar mantem o som mutado");
+    menu_executar(&jogo, ACAO_SOM, ARQ);
+    CHECK(!jogo.som_mudo && strcmp(jogo.mensagem, "Som ligado") == 0, "M de novo liga o som");
+
     jogo_destruir(&jogo);
     CHECK(jogo.mapa == NULL && jogo.kits == NULL && jogo.zumbis == NULL, "Memoria liberada no fim");
     remove(ARQ);

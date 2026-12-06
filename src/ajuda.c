@@ -56,20 +56,21 @@ void ajuda_desenhar(void)
     y = linha("Chegue a ela sem carga e antes do tempo acabar.", COL_ESQ, y);
     y = linha("Fuja dos zumbis Z e cuidado com os portoes D.", COL_ESQ, y);
 
-    y = titulo("Controles", COL_ESQ, y + 14);
+    y = titulo("Controles", COL_ESQ, y + 8);
     y = tecla("Setas ou WASD", "mover o entregador", COL_ESQ, y);
     y = tecla("ESPACO", "coletar o kit ou entregar no abrigo", COL_ESQ, y);
     y = tecla("TAB", "abrir o menu (o jogo pausa)", COL_ESQ, y);
     y = tecla("ENTER", "voltar ao menu na vitoria ou derrota", COL_ESQ, y);
+    y = tecla("M (no menu)", "som ligado ou mutado", COL_ESQ, y);
     y = linha("Com varias teclas: cima > baixo > esquerda > direita.", COL_ESQ, y);
 
-    y = titulo("Coletar e entregar", COL_ESQ, y + 14);
+    y = titulo("Coletar e entregar", COL_ESQ, y + 8);
     y = linha("Fique em cima do kit e aperte ESPACO para pegar.", COL_ESQ, y);
     y = linha("Cabem 3 kits, empilhados: so o do topo pode ser entregue.", COL_ESQ, y);
     y = linha("Fique em cima do abrigo e aperte ESPACO para entregar.", COL_ESQ, y);
     y = linha("O abrigo precisa ser do mesmo tipo que o kit do topo.", COL_ESQ, y);
 
-    y = titulo("Extra: zumbis inteligentes (tecla I no menu)", COL_ESQ, y + 14);
+    y = titulo("Extra: zumbis inteligentes (tecla I no menu)", COL_ESQ, y + 8);
     y = linha("Ligado, o zumbi que ve voce na mesma linha ou coluna, sem parede", COL_ESQ, y);
     linha("ou portao fechado no caminho, anda na sua direcao. Comeca desligado.", COL_ESQ, y);
 
@@ -100,7 +101,7 @@ void ajuda_desenhar(void)
     y = linha("Zerou as vidas: derrota. No menu, S salva e C carrega.", COL_DIR, y);
 
     /* legenda do mapa, na base da tela */
-    int ly = 770;
+    int ly = 790;
     DrawText("Legenda:", COL_ESQ, ly, TAM_TEXTO, YELLOW);
     amostra(COL_ESQ + 110, ly - 2, (Color){ 255, 221, 87, 255 }, "P");
     DrawText("entregador", COL_ESQ + 140, ly, TAM_TEXTO, RAYWHITE);
@@ -110,11 +111,11 @@ void ajuda_desenhar(void)
     DrawText("kit", COL_ESQ + 450, ly, TAM_TEXTO, RAYWHITE);
     amostra(COL_ESQ + 510, ly - 2, (Color){ 72, 190, 232, 255 }, "A");
     DrawText("abrigo", COL_ESQ + 540, ly, TAM_TEXTO, RAYWHITE);
-    amostra(COL_ESQ + 110, ly + 30, (Color){ 175, 235, 225, 255 }, "D");
-    DrawText("portao", COL_ESQ + 140, ly + 32, TAM_TEXTO, RAYWHITE);
-    amostra(COL_ESQ + 290, ly + 30, (Color){ 160, 164, 170, 255 }, "S");
-    DrawText("saida (verde quando liberada)", COL_ESQ + 320, ly + 32, TAM_TEXTO, RAYWHITE);
+    amostra(COL_ESQ + 110, ly + 28, (Color){ 175, 235, 225, 255 }, "D");
+    DrawText("portao", COL_ESQ + 140, ly + 30, TAM_TEXTO, RAYWHITE);
+    amostra(COL_ESQ + 290, ly + 28, (Color){ 160, 164, 170, 255 }, "S");
+    DrawText("saida (verde quando liberada)", COL_ESQ + 320, ly + 30, TAM_TEXTO, RAYWHITE);
 
     const char *voltar = "ENTER, ESC ou H - voltar ao menu";
-    DrawText(voltar, (LARGURA_JANELA - MeasureText(voltar, 22)) / 2, ALTURA_JANELA - 38, 22, GRAY);
+    DrawText(voltar, (LARGURA_JANELA - MeasureText(voltar, 22)) / 2, ALTURA_JANELA - 30, 22, GRAY);
 }

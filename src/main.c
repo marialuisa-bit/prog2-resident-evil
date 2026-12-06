@@ -241,11 +241,16 @@ int main(void)
             case TELA_JOGO: {
                 int pilha_antes = jogo.entregador.qtd_pilha;
                 int vidas_antes = jogo.vidas;
+                bool saida_antes = fase_saida_liberada(&jogo);
                 tela = atualizar_partida(&jogo, GetFrameTime());
                 if (tela == TELA_INICIAIS) {
                     iniciais_iniciar(&iniciais);
                 }
                 audio_eventos(&audio, pilha_antes, vidas_antes, &jogo);
+                audio_eventos(&audio, pilha_antes, vidas_antes, saida_antes, &jogo);
+                if (tela == TELA_VITORIA) {
+                    audio_vitoria(&audio);
+                }
                 break;
             }
             case TELA_INICIAIS: tela = atualizar_iniciais(&jogo, &iniciais, &ranking); break;
@@ -254,6 +259,9 @@ int main(void)
             default:        tela = atualizar_fim(&jogo, tela);               break;
         }
         desenhar_tela(&jogo, tela, quadro, &ranking, &iniciais);
+        audio_musica(&audio, &jogo, tela == TELA_JOGO);
+        audio_aplicar_mudo(&audio, &jogo);
+        desenhar_tela(&jogo, tela, quadro);
     }
 
     UnloadRenderTexture(quadro);
