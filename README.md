@@ -36,21 +36,32 @@ Grade de 20x40 blocos de 40 px, com HUD de 80 px embaixo (janela de 1600x880).
 - HUD: vidas, pontos, fase, tempo, kits pendentes, avisos, carga (da base para o topo,
   com o topo em amarelo) e estado dos portões.
 
-Estado atual: o programa carrega o mapa1.txt e desenha a tela, ainda sem o laço do jogo.
+## Laço principal e telas
+O programa abre no menu e tem as telas de menu, jogo, vitória e derrota. Movimentos e cronômetro
+usam o tempo decorrido entre quadros (GetFrameTime), e o menu pausa toda a simulação.
+Ordem de cada atualização: movimentos, tempo esgotado ou colisão, coleta/entrega e evacuação.
+
+Ainda falta integrar: ciclo dos portões (ficam sempre abertos), detecção de contato com zumbis
+e o menu completo (carregar e salvar).
 
 ## Controles
-- Setas / WASD: mover (prioridade com várias teclas: ex. cima > baixo > esquerda > direita)
+- Setas / WASD: mover (com várias teclas, a prioridade é cima > baixo > esquerda > direita)
 - ESPAÇO: coletar / entregar
-- TAB: abrir menu
-- Menu: N novo jogo, C carregar, S salvar, Q sair, V voltar
+- TAB: abrir o menu (pausa)
+- Menu: N novo jogo, V voltar, Q sair (C carregar e S salvar ainda não disponíveis)
+- Vitória ou derrota: ENTER volta ao menu
 
 ## Organização dos arquivos
 * carregar.c - Maria Luisa
+* entregador.c - Thales
+* entregador.h - Thales
 * fase.c - Yago Pedro
 * fase.h - Yago Pedro
 * jogo.c - Maria Luisa
 * jogo.h - Maria Luisa
-* main.c - Maria Luisa
+* kits.c - Thales
+* kits.h - Thales
+* main.c - Pedro Lucas
 * mapa.c - Maria Luisa
 * mapa.h - Maria Luisa
 * render.c - Pedro Lucas

@@ -1,31 +1,152 @@
-//malu mas temporatio só pra ter ctz que a biblioteca raylib ta funcionando e que a grade tem o tamanho certo
+// pedro (T5: laco principal e estados do jogo)
+
+#include <stdlib.h>
+#include <time.h>
 
 #include "raylib.h"
 #include "tipos.h"
 #include "jogo.h"
 #include "render.h"
+#include "entregador.h"
+#include "zumbi.h"
+#include "kits.h"
+#include "fase.h"
 
-/* ESQUELETO PROVISORIO (T1 + T4): carrega o mapa1.txt e desenha a tela parada.
-   Sera substituido pelo laco principal de verdade (T5). */
+/* em qual tela o programa esta */
+typedef enum {
+    TELA_MENU,
+    TELA_JOGO,
+    TELA_VITORIA,
+    TELA_DERROTA,
+    TELA_SAIR
+} Tela;
+
+/* Uma atualizacao da partida. A ordem segue a spec 2.10 e 2.14.
+   'dt' eh o tempo decorrido desde o quadro anterior (spec 2.1). */
+static Tela atualizar_partida(Jogo *j, float dt)
+{
+    if (IsKeyPressed(KEY_TAB)) {
+        return TELA_MENU;       /* nada eh simulado: o jogo fica pausado */
+    }
+
+    if (j->tempo_mensagem > 0.0f) {
+        j->tempo_mensagem -= dt;
+    }
+
+    /* 1) portoes: atualizar aqui, ANTES dos movimentos (T9, ainda nao feita) */
+
+    /* 2) movimentos */
+    entregador_atualizar_movimento(j, dt);
+    zumbis_atualizar(j, dt);
+
+    /* 3) contato com zumbi (T10, ainda nao feita) */
+    bool houve_contato = false;
+
+    /* 4) tempo esgotado e colisao: se acontecer, a atualizacao termina aqui */
+    EventoFase evento = fase_resolver_eventos_iniciais(j, dt, houve_contato);
+    if (evento == EVENTO_DERROTA) {
+        return TELA_DERROTA;
+    }
+    if (evento != EVENTO_NENHUM) {
+        return TELA_JOGO;
+    }
+
+    /* 5) coleta e entrega */
+    kits_atualizar_interacao(j);
+
+    /* 6) saida: pode concluir a fase ou a partida */
+    switch (fase_verificar_evacuacao(j)) {
+        case EVENTO_VITORIA:   return TELA_VITORIA;
+        case EVENTO_ERRO_MAPA: return TELA_MENU;
+        default:               return TELA_JOGO;
+    }
+}
+
+/* Menu PROVISORIO, so para o laco funcionar. A T13 completa (C, S etc.). */
+static Tela atualizar_menu(Jogo *j)
+{
+    if (IsKeyPressed(KEY_N)) {
+        return jogo_nova_partida(j) ? TELA_JOGO : TELA_MENU;
+    }
+    if (j->ativo && IsKeyPressed(KEY_V)) {
+        return TELA_JOGO;
+    }
+    if (IsKeyPressed(KEY_Q)) {
+        return TELA_SAIR;
+    }
+    return TELA_MENU;
+}
+
+/* vitoria e derrota: ENTER volta ao menu */
+static Tela atualizar_fim(Jogo *j, Tela atual)
+{
+    if (IsKeyPressed(KEY_ENTER)) {
+        j->mensagem[0] = '\0';
+        return TELA_MENU;
+    }
+    return atual;
+}
+
+static void escrever_centralizado(const char *texto, int y, int tamanho, Color cor)
+{
+    int x = (LARGURA_JANELA - MeasureText(texto, tamanho)) / 2;
+    DrawText(texto, x, y, tamanho, cor);
+}
+
+static void desenhar_menu(const Jogo *j)
+{
+    escrever_centralizado("RESIDENT EVIL", 200, 60, RED);
+    escrever_centralizado("N - Novo Jogo", 340, 30, RAYWHITE);
+    if (j->ativo) {
+        escrever_centralizado("V - Voltar", 390, 30, RAYWHITE);
+    }
+    escrever_centralizado("Q - Sair", 440, 30, RAYWHITE);
+    escrever_centralizado(j->mensagem, 540, 20, YELLOW);
+}
+
+static void desenhar_fim(const Jogo *j, const char *titulo, Color cor)
+{
+    escrever_centralizado(titulo, 260, 60, cor);
+    escrever_centralizado(j->mensagem, 360, 30, RAYWHITE);
+    escrever_centralizado(TextFormat("Pontuacao final: %06d", j->pontos), 420, 30, RAYWHITE);
+    escrever_centralizado("ENTER - voltar ao menu", 540, 20, GRAY);
+}
+
+static void desenhar_tela(const Jogo *j, Tela tela)
+{
+    BeginDrawing();
+    ClearBackground(BLACK);
+    switch (tela) {
+        case TELA_MENU:    desenhar_menu(j);                    break;
+        case TELA_JOGO:    render_jogo(j);                      break;
+        case TELA_VITORIA: desenhar_fim(j, "VITORIA!", GREEN);  break;
+        case TELA_DERROTA: desenhar_fim(j, "DERROTA", RED);     break;
+        default:                                                break;
+    }
+    EndDrawing();
+}
+
 int main(void)
 {
     Jogo jogo;
     jogo_inicializar(&jogo);
+    srand((unsigned int)time(NULL));    /* uma unica vez (direcao dos zumbis) */
 
     InitWindow(LARGURA_JANELA, ALTURA_JANELA, "Resident Evil - Prog2 2026/2");
+    SetExitKey(KEY_NULL);               /* ESC nao fecha o jogo sem querer */
     SetTargetFPS(60);
 
-    jogo_nova_partida(&jogo);
+    Tela tela = TELA_MENU;              /* o programa abre no menu (spec 2.15) */
 
-    while (!WindowShouldClose()) {
-        BeginDrawing();
-        ClearBackground(BLACK);
-        if (jogo.ativo) {
-            render_jogo(&jogo);
-        } else {
-            DrawText(jogo.mensagem, 40, 40, 30, RAYWHITE);
+    /* cada volta le o teclado, atualiza so a tela atual e desenha, sem esperas.
+       Ao trocar de tela, a nova so le teclas no quadro seguinte. */
+    while (tela != TELA_SAIR && !WindowShouldClose()) {
+        switch (tela) {
+            case TELA_MENU: tela = atualizar_menu(&jogo);                    break;
+            case TELA_JOGO: tela = atualizar_partida(&jogo, GetFrameTime()); break;
+            default:        tela = atualizar_fim(&jogo, tela);               break;
         }
-        EndDrawing();
+        desenhar_tela(&jogo, tela);
     }
 
     jogo_destruir(&jogo);
