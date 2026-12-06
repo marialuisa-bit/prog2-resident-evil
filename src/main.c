@@ -204,6 +204,7 @@ int main(void)
             default:        tela = atualizar_fim(&jogo, tela);               break;
         }
         audio_musica(&audio, &jogo, tela == TELA_JOGO);
+        audio_aplicar_mudo(&audio, &jogo);
         desenhar_tela(&jogo, tela, quadro);
     }
 

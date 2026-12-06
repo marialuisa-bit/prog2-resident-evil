@@ -203,6 +203,7 @@ bool jogo_carregar_save(Jogo *j, const char *caminho)
     }
 
     novo.zumbis_inteligentes = j->zumbis_inteligentes;   /* opcao do menu: continua valendo */
+    novo.som_mudo = j->som_mudo;
     jogo_destruir(j);   /* libera a partida antiga */
     *j = novo;          /* os ponteiros de 'novo' agora pertencem a *j */
     j->ativo = true;

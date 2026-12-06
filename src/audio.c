@@ -139,6 +139,13 @@ void audio_musica(Audio *a, const Jogo *j, bool em_jogo)
     }
 }
 
+void audio_aplicar_mudo(const Audio *a, const Jogo *j)
+{
+    if (a->ok) {
+        SetMasterVolume(j->som_mudo ? 0.0f : 1.0f);
+    }
+}
+
 void audio_encerrar(Audio *a)
 {
     if (!a->ok) {
