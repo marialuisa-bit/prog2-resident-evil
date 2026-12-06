@@ -12,6 +12,7 @@
 #include "kits.h"
 #include "fase.h"
 #include "portao.h"
+#include "escala.h"
 
 /* em qual tela o programa esta */
 typedef enum {
@@ -114,9 +115,11 @@ static void desenhar_fim(const Jogo *j, const char *titulo, Color cor)
     escrever_centralizado("ENTER - voltar ao menu", 540, 20, GRAY);
 }
 
-static void desenhar_tela(const Jogo *j, Tela tela)
+/* Desenha a tela atual em 'quadro' (sempre 1600x880) e depois mostra o quadro
+   reduzido ou ampliado para o tamanho da janela, sem distorcer (spec 2.5). */
+static void desenhar_tela(const Jogo *j, Tela tela, RenderTexture2D quadro)
 {
-    BeginDrawing();
+    BeginTextureMode(quadro);
     ClearBackground(BLACK);
     switch (tela) {
         case TELA_MENU:    desenhar_menu(j);                    break;
@@ -125,7 +128,37 @@ static void desenhar_tela(const Jogo *j, Tela tela)
         case TELA_DERROTA: desenhar_fim(j, "DERROTA", RED);     break;
         default:                                                break;
     }
+    EndTextureMode();
+
+    /* altura negativa: a textura da raylib fica de cabeca para baixo */
+    Rectangle origem = { 0.0f, 0.0f, (float)LARGURA_JANELA, -(float)ALTURA_JANELA };
+    Rectangle destino = escala_ajustar(GetScreenWidth(), GetScreenHeight());
+
+    BeginDrawing();
+    ClearBackground(BLACK);
+    DrawTexturePro(quadro.texture, origem, destino, (Vector2){ 0.0f, 0.0f }, 0.0f, WHITE);
     EndDrawing();
+}
+
+/* Abre a janela num tamanho que cabe no monitor, centralizada. */
+static void abrir_janela(void)
+{
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+    InitWindow(LARGURA_JANELA, ALTURA_JANELA, "Resident Evil - Prog2 2026/2");
+
+    /* o tamanho do monitor so eh conhecido depois de InitWindow */
+    int monitor = GetCurrentMonitor();
+    int largura_monitor = GetMonitorWidth(monitor);
+    int altura_monitor = GetMonitorHeight(monitor);
+    int largura, altura;
+    escala_tamanho_inicial(largura_monitor, altura_monitor, &largura, &altura);
+
+    SetWindowMinSize(LARGURA_JANELA / 2, ALTURA_JANELA / 2);
+    SetWindowSize(largura, altura);
+
+    Vector2 canto = GetMonitorPosition(monitor);
+    SetWindowPosition((int)canto.x + (largura_monitor - largura) / 2,
+                      (int)canto.y + (altura_monitor - altura) / 2);
 }
 
 int main(void)
@@ -134,9 +167,13 @@ int main(void)
     jogo_inicializar(&jogo);
     srand((unsigned int)time(NULL));    /* uma unica vez (direcao dos zumbis) */
 
-    InitWindow(LARGURA_JANELA, ALTURA_JANELA, "Resident Evil - Prog2 2026/2");
+    abrir_janela();
     SetExitKey(KEY_NULL);               /* ESC nao fecha o jogo sem querer */
     SetTargetFPS(60);
+
+    /* tudo eh desenhado aqui no tamanho de referencia (spec 2.5) */
+    RenderTexture2D quadro = LoadRenderTexture(LARGURA_JANELA, ALTURA_JANELA);
+    SetTextureFilter(quadro.texture, TEXTURE_FILTER_BILINEAR);   /* texto legivel reduzido */
 
     Tela tela = TELA_MENU;              /* o programa abre no menu (spec 2.15) */
 
@@ -148,9 +185,10 @@ int main(void)
             case TELA_JOGO: tela = atualizar_partida(&jogo, GetFrameTime()); break;
             default:        tela = atualizar_fim(&jogo, tela);               break;
         }
-        desenhar_tela(&jogo, tela);
+        desenhar_tela(&jogo, tela, quadro);
     }
 
+    UnloadRenderTexture(quadro);
     jogo_destruir(&jogo);
     CloseWindow();
     return 0;

@@ -28,7 +28,7 @@ $(TARGET): $(OBJ)
 # Testes (nao abrem janela nem usam a biblioteca raylib). Rodar na raiz do projeto.
 # O make para no primeiro executavel com falha.
 TESTES  = teste_mapa teste_jogo teste_carregar teste_salvar teste_entregador teste_kits \
-          teste_zumbi teste_portao teste_fase teste_integracao teste_robustez
+          teste_zumbi teste_portao teste_fase teste_integracao teste_robustez teste_escala
 # modulos que nao dependem da raylib / todos os modulos sem tela (usam teclado falso)
 BASE    = src/jogo.c src/mapa.c src/zumbi.c
 LOGICA  = $(BASE) src/entregador.c src/kits.c src/fase.c src/portao.c src/salvar.c src/carregar.c
@@ -57,6 +57,8 @@ teste:
 	./teste_integracao
 	$(CC) $(CFLAGS) $(BASE) src/fase.c src/portao.c src/salvar.c src/carregar.c testes/teste_robustez.c -o teste_robustez $(WRAP) -lm
 	./teste_robustez
+	$(CC) $(CFLAGS) src/escala.c testes/teste_escala.c -o teste_escala
+	./teste_escala
 
 clean:
 	rm -f src/*.o src/*.d *.d $(TARGET) $(TESTES) $(TESTES:=.exe) teste_*.bin teste_*.tmp
