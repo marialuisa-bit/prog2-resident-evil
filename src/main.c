@@ -15,10 +15,12 @@
 #include "portao.h"
 #include "escala.h"
 #include "menu.h"
+#include "ajuda.h"
 
 /* em qual tela o programa esta */
 typedef enum {
     TELA_MENU,
+    TELA_AJUDA,
     TELA_JOGO,
     TELA_VITORIA,
     TELA_DERROTA,
@@ -70,11 +72,20 @@ static Tela atualizar_partida(Jogo *j, float dt)
 /* Menu completo (T13): N novo jogo, C carregar, S salvar, V voltar, Q sair. */
 static Tela atualizar_menu(Jogo *j)
 {
+    if (IsKeyPressed(KEY_H)) {
+        return TELA_AJUDA;      /* tela Como jogar; o jogo em andamento nao e afetado */
+    }
     switch (menu_atualizar(j, GetFrameTime())) {
         case MENU_FECHAR: return TELA_JOGO;
         case MENU_SAIR:   return TELA_SAIR;
         default:          return TELA_MENU;
     }
+}
+
+/* Como jogar: ENTER, ESC ou H voltam ao menu */
+static Tela atualizar_ajuda(void)
+{
+    return ajuda_atualizar() ? TELA_MENU : TELA_AJUDA;
 }
 
 /* vitoria e derrota: ENTER volta ao menu */
@@ -114,6 +125,7 @@ static void desenhar_tela(const Jogo *j, Tela tela, RenderTexture2D quadro)
     ClearBackground(BLACK);
     switch (tela) {
         case TELA_MENU:    desenhar_menu(j);                    break;
+        case TELA_AJUDA:   ajuda_desenhar();                    break;
         case TELA_JOGO:    render_jogo(j);                      break;
         case TELA_VITORIA: desenhar_fim(j, "VITORIA!", GREEN);  break;
         case TELA_DERROTA: desenhar_fim(j, "DERROTA", RED);     break;
@@ -174,6 +186,7 @@ int main(void)
         switch (tela) {
             case TELA_MENU: tela = atualizar_menu(&jogo);                    break;
             case TELA_JOGO: tela = atualizar_partida(&jogo, GetFrameTime()); break;
+            case TELA_AJUDA: tela = atualizar_ajuda();                       break;
             default:        tela = atualizar_fim(&jogo, tela);               break;
         }
         desenhar_tela(&jogo, tela, quadro);

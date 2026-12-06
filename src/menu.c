@@ -41,12 +41,13 @@ void menu_desenhar(const Jogo *j)
     desenhar_opcao("C - Carregar jogo", 310, true);
     desenhar_opcao("S - Salvar jogo",   360, pode);
     desenhar_opcao("V - Voltar ao jogo", 410, pode);
-    desenhar_opcao("Q - Sair",          460, true);
+    desenhar_opcao("H - Como jogar",    460, true);
+    desenhar_opcao("Q - Sair",          510, true);
 
-    texto_centralizado("Controles", 560, 24, YELLOW);
-    texto_centralizado("Setas ou WASD: mover", 600, 20, RAYWHITE);
-    texto_centralizado("ESPACO: coletar / entregar kit", 630, 20, RAYWHITE);
-    texto_centralizado("TAB: abrir o menu durante o jogo", 660, 20, RAYWHITE);
+    texto_centralizado("Controles", 600, 24, YELLOW);
+    texto_centralizado("Setas ou WASD: mover", 640, 20, RAYWHITE);
+    texto_centralizado("ESPACO: coletar / entregar kit", 670, 20, RAYWHITE);
+    texto_centralizado("TAB: abrir o menu durante o jogo", 700, 20, RAYWHITE);
 
     if (j->tempo_mensagem > 0.0f && j->mensagem[0] != '\0') {
         texto_centralizado(j->mensagem, 780, 24, YELLOW);
