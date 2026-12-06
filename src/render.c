@@ -36,6 +36,13 @@
 #define COR_ZUMBI_PALETO    (Color){ 120, 100,  75, 255 }
 #define COR_ZUMBI_CALCA     (Color){  70,  72,  96, 255 }
 #define COR_METAL           (Color){ 120, 128, 140, 255 }
+#define COR_PEDRA           (Color){ 150, 154, 164, 255 }
+#define COR_PEDRA_CLARA     (Color){ 190, 194, 202, 255 }
+#define COR_PEDRA_ESCURA    (Color){ 100, 104, 116, 255 }
+#define COR_FERRO           (Color){  78,  84,  98, 255 }
+#define COR_FERRO_CLARO     (Color){ 140, 148, 164, 255 }
+#define COR_FERRO_ESCURO    (Color){  44,  48,  60, 255 }
+#define COR_PISO_PORTAO     (Color){ 205, 232, 214, 255 }
 #define COR_METAL_ESCURO    (Color){  70,  76,  88, 255 }
 #define COR_AVISO           (Color){ 245, 200,  40, 255 }
 #define COR_LUZ_VERDE       (Color){  70, 220, 110, 255 }
@@ -111,36 +118,64 @@ static void desenhar_abrigo(const Jogo *j, Pos p, TipoKit tipo, const char *letr
     }
 }
 
-/* portao aberto: dois postes de metal com a passagem livre e luz verde.
-   portao fechado: bloco inteiro com grade vermelha, faixas de aviso e luz vermelha. */
+/* pilar de pedra com tampa e brilho, na coluna x */
+static void desenhar_pilar(int x, int y)
+{
+    DrawRectangle(x, y + 3, 7, TAM_BLOCO - 6, COR_PEDRA);
+    DrawRectangle(x + 1, y + 3, 2, TAM_BLOCO - 6, COR_PEDRA_CLARA);       /* brilho */
+    DrawRectangle(x - 1, y, 9, 4, COR_PEDRA_ESCURA);                      /* tampa */
+    DrawRectangle(x - 1, y + TAM_BLOCO - 4, 9, 4, COR_PEDRA_ESCURA);     /* base */
+    DrawRectangleLines(x, y + 3, 7, TAM_BLOCO - 6, COR_CONTORNO);
+}
+
+/* barra de ferro vertical, com ponta de lanca em cima quando 'ponta' */
+static void desenhar_barra(int x, int y, int altura, bool ponta)
+{
+    DrawRectangle(x, y, 3, altura, COR_FERRO);
+    DrawRectangle(x, y, 1, altura, COR_FERRO_CLARO);
+    if (ponta) {
+        DrawTriangle((Vector2){ (float)(x - 1), (float)y },
+                     (Vector2){ (float)(x + 1.5f), (float)(y - 5) },
+                     (Vector2){ (float)(x + 4), (float)y }, COR_FERRO_CLARO);
+    }
+}
+
+/* portao aberto: grade levantada no alto, passagem livre iluminada de verde.
+   portao fechado: grade de ferro com pontas, travessas e cadeado, ocupando o bloco. */
 static void desenhar_portao(Pos p, bool aberto)
 {
     Rectangle bloco = quadrado_no_bloco(p, TAM_BLOCO);
     int x = (int)bloco.x;
     int y = (int)bloco.y;
 
+    DrawRectangle(x, y, TAM_BLOCO, TAM_BLOCO, COR_FERRO_ESCURO);          /* fundo */
+
     if (aberto) {
-        DrawRectangle(x + 4, y + 4, 8, TAM_BLOCO - 8, COR_METAL);
-        DrawRectangle(x + TAM_BLOCO - 12, y + 4, 8, TAM_BLOCO - 8, COR_METAL);
-        DrawRectangleLines(x + 4, y + 4, 8, TAM_BLOCO - 8, COR_METAL_ESCURO);
-        DrawRectangleLines(x + TAM_BLOCO - 12, y + 4, 8, TAM_BLOCO - 8, COR_METAL_ESCURO);
-        DrawRectangle(x + 4, y + 4, TAM_BLOCO - 8, 4, COR_METAL_ESCURO);   /* viga */
-        DrawCircle(x + TAM_BLOCO / 2, y + 6, 3, COR_LUZ_VERDE);
-        return;
+        DrawRectangle(x + 8, y + 12, TAM_BLOCO - 16, TAM_BLOCO - 12, COR_PISO_PORTAO);
+        DrawRectangle(x + 8, y + TAM_BLOCO - 5, TAM_BLOCO - 16, 3, COR_LUZ_VERDE);
+        for (int i = 0; i < 4; i++) {                                    /* grade recolhida */
+            desenhar_barra(x + 10 + i * 6, y + 4, 8, true);
+        }
+        DrawRectangle(x + 8, y + 3, TAM_BLOCO - 16, 3, COR_FERRO);
+    } else {
+        for (int i = 0; i < 5; i++) {
+            desenhar_barra(x + 9 + i * 5, y + 7, TAM_BLOCO - 10, true);
+        }
+        DrawRectangle(x + 8, y + 14, TAM_BLOCO - 16, 3, COR_FERRO);       /* travessas */
+        DrawRectangle(x + 8, y + 27, TAM_BLOCO - 16, 3, COR_FERRO);
+        DrawRectangle(x + TAM_BLOCO / 2 - 5, y + 18, 10, 8, COR_AVISO);   /* cadeado */
+        DrawRectangleLines(x + TAM_BLOCO / 2 - 5, y + 18, 10, 8, COR_CONTORNO);
+        DrawCircleLines(x + TAM_BLOCO / 2, y + 18, 4, COR_CONTORNO);      /* argola */
+        DrawCircle(x + TAM_BLOCO / 2, y + 22, 1, COR_CONTORNO);
+        DrawCircle(x + TAM_BLOCO / 2, y + 3, 2, COR_ZUMBI_OLHO);          /* luz vermelha */
+        for (int i = 0; i < TAM_BLOCO; i += 8) {                          /* faixas de aviso */
+            DrawRectangle(x + i, y + TAM_BLOCO - 3, 4, 3, COR_AVISO);
+        }
     }
 
-    DrawRectangleRec(bloco, COR_METAL_ESCURO);
-    for (int i = 5; i < TAM_BLOCO; i += 9) {
-        DrawRectangle(x + i, y + 6, 4, TAM_BLOCO - 12, COR_PORTAO_FECHADO);
-    }
-    DrawRectangle(x, y + 6, TAM_BLOCO, 3, COR_METAL);                      /* travessas */
-    DrawRectangle(x, y + TAM_BLOCO - 9, TAM_BLOCO, 3, COR_METAL);
-    for (int i = 0; i < TAM_BLOCO; i += 10) {                              /* faixas de aviso */
-        DrawRectangle(x + i, y, 5, 4, COR_AVISO);
-        DrawRectangle(x + i, y + TAM_BLOCO - 4, 5, 4, COR_AVISO);
-    }
-    DrawCircle(x + TAM_BLOCO / 2, y + TAM_BLOCO / 2, 3, COR_ZUMBI_OLHO);   /* trava */
-    DrawRectangleLinesEx(bloco, 2, COR_CONTORNO);
+    desenhar_pilar(x, y);
+    desenhar_pilar(x + TAM_BLOCO - 7, y);
+    DrawRectangleLinesEx(bloco, 1, COR_CONTORNO);
 }
 
 static void desenhar_saida(const Jogo *j, Pos p)

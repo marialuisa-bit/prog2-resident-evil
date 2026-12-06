@@ -33,7 +33,7 @@ redimensionada ou maximizada: o jogo acompanha sem distorcer, com faixas pretas 
 - Entregador: círculo amarelo P.
 - Zumbis: desenho animado de pé, com paletó rasgado, gravata, olhos esbugalhados e braços esticados para onde andam.
 - Kits: quadrados pequenos a/b/c. Abrigos: quadrados grandes A/B/C (azul, laranja e roxo).
-- Portões: dois postes de metal com luz verde quando abertos; grade vermelha com faixas amarelas de aviso quando fechados.
+- Portões: entre dois pilares de pedra; abertos mostram a grade levantada e a passagem iluminada de verde; fechados mostram a grade de ferro com cadeado amarelo e luz vermelha.
 - Saída S: cinza quando bloqueada, verde quando liberada.
 - Abrigo ou saída ocupados ganham contorno vermelho.
 - HUD: vidas, pontos, fase, tempo, kits pendentes, avisos, carga (da base para o topo,
