@@ -196,7 +196,6 @@ int main(void)
                 audio_eventos(&audio, pilha_antes, vidas_antes, &jogo);
                 break;
             }
-            case TELA_JOGO: tela = atualizar_partida(&jogo, GetFrameTime()); break;
             case TELA_AJUDA: tela = atualizar_ajuda();                       break;
             default:        tela = atualizar_fim(&jogo, tela);               break;
         }
