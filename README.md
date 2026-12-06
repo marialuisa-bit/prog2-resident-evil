@@ -30,16 +30,17 @@ Grade de 20x40 blocos de 40 px, com HUD de 80 px embaixo (janela de 1600x880).
 Se o monitor for menor, a janela abre reduzida proporcionalmente. Ela também pode ser
 redimensionada ou maximizada: o jogo acompanha sem distorcer, com faixas pretas nas sobras.
 - Paredes: blocos azul-escuros.
-- Entregador: círculo amarelo P. Zumbis: círculos verdes Z.
+- Entregador: círculo amarelo P.
+- Zumbis: desenho animado de pé, com paletó rasgado, gravata, olhos esbugalhados e braços esticados para onde andam.
 - Kits: quadrados pequenos a/b/c. Abrigos: quadrados grandes A/B/C (azul, laranja e roxo).
-- Portões: quadrado claro D quando abertos, grade vermelha quando fechados.
+- Portões: entre dois pilares de pedra; abertos mostram a grade levantada e a passagem iluminada de verde; fechados mostram a grade de ferro com cadeado amarelo e luz vermelha.
 - Saída S: cinza quando bloqueada, verde quando liberada.
 - Abrigo ou saída ocupados ganham contorno vermelho.
 - HUD: vidas, pontos, fase, tempo, kits pendentes, avisos, carga (da base para o topo,
   com o topo em amarelo) e estado dos portões.
 
 ## Laço principal e telas
-O programa abre no menu e tem as telas de menu, jogo, vitória e derrota. Movimentos e cronômetro
+O programa abre no menu e tem as telas de menu, como jogar, jogo, vitória e derrota. Movimentos e cronômetro
 usam o tempo decorrido entre quadros (GetFrameTime), e o menu pausa toda a simulação.
 Ordem de cada atualização: portões, movimentos, tempo esgotado ou colisão, coleta/entrega e evacuação.
 
@@ -56,11 +57,14 @@ por falta de tempo começa com os portões abertos.
 - ESPAÇO: coletar / entregar
 - TAB: abrir o menu (pausa)
 - Menu: N novo jogo, C carregar, S salvar, V voltar, Q sair (S e V só com partida ativa)
+- Menu: H abre a tela "Como jogar" (controles, regras, velocidades e pontuação). ENTER, ESC ou H voltam ao menu
 - Vitória ou derrota: ENTER volta ao menu
 
 ## Organização dos arquivos
 * audio.c - Miguel
 * audio.h - Miguel
+* ajuda.c - Maria Luisa
+* ajuda.h - Maria Luisa
 * carregar.c - Maria Luisa
 * colisao.c - Miguel
 * colisao.h - Miguel
@@ -90,6 +94,11 @@ por falta de tempo começa com os portões abertos.
 * zumbi.c - Yago Pedro
 * zumbi.h - Yago Pedro
 
+
+## Tela Como jogar
+No menu, a tecla H abre uma tela com o objetivo, os controles, as regras de coleta e entrega,
+as velocidades do entregador por carga (4, 3, 2 e 1 bloco por segundo), zumbis, portões,
+pontuação, vidas, tempo, fases e a legenda do mapa. Ela não afeta a partida em andamento.
 
 ## Formato do mapa e do save
 Mapa (mapa1.txt, mapa2.txt, ...): a primeira linha é o tempo limite em segundos, seguida de
