@@ -43,7 +43,7 @@ O programa abre no menu e tem as telas de menu, jogo, vitória e derrota. Movime
 usam o tempo decorrido entre quadros (GetFrameTime), e o menu pausa toda a simulação.
 Ordem de cada atualização: portões, movimentos, tempo esgotado ou colisão, coleta/entrega e evacuação.
 
-Ainda falta integrar: detecção de contato com zumbis.
+Todas as partes do jogo já estão integradas.
 
 ## Portões
 Todos os portões seguem o mesmo ciclo: 4 s abertos e 4 s fechados, começando abertos.
@@ -60,6 +60,8 @@ por falta de tempo começa com os portões abertos.
 
 ## Organização dos arquivos
 * carregar.c - Maria Luisa
+* colisao.c - Miguel
+* colisao.h - Miguel
 * entregador.c - Thales
 * entregador.h - Thales
 * escala.c - Pedro Lucas
