@@ -115,7 +115,7 @@ Ela não afeta a partida em andamento.
 - A ordem dos dados está descrita em src/save.h.
 
 ## Extras (opcionais)
-### Zumbis inteligentes
+### Zumbis inteligentes (Maria Luisa)
 Desligado por padrão (o jogo normal segue a seção 2.9 da especificação). Com a tecla I no menu, os zumbis que
 estiverem na mesma linha ou coluna do entregador, sem parede nem portão fechado no caminho, passam a andar na
 direção dele. A velocidade continua sendo 2 blocos por segundo e o contato segue as mesmas regras.
@@ -132,13 +132,13 @@ Pela tecla M do menu o som pode ser mutado (efeitos e músicas); a opção vale 
 gravada no save.
 Os nomes e os volumes ficam no topo de src/audio.c. Fonte dos sons: PREENCHER (autor e link).
 
-### Ranking (Leaderboard)
+### Ranking (Leaderboard) (Thales)
 Ao vencer o último mapa o jogador digita até 3 iniciais e a pontuação entra na lista dos 10 melhores, que aparece
 na tela de vitória, com a colocação destacada, e também no menu pela tecla L. O ranking fica em ranking.txt, um
 arquivo texto criado ao lado do executável (uma linha por entrada: iniciais e pontos); sem o arquivo, a lista
 começa vazia. Se não for possível gravar, o jogo avisa e continua. A derrota não entra no ranking.
 
-### Visual
+### Visual (Pedro Lucas)
 Zumbis desenhados de pé, com paletó rasgado, gravata, olhos esbugalhados e pernas que alternam ao andar.
 Portões entre dois pilares: abertos mostram a grade levantada e a passagem verde; fechados, a grade de ferro
 com cadeado e luz vermelha.
