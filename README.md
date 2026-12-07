@@ -41,9 +41,11 @@ normalmente, apenas sem esse som.
 - Menu:
   - N novo jogo, C carregar, S salvar, V voltar, Q sair (S e V só com partida ativa)
   - H abre a tela "Como jogar"; ENTER, ESC ou H voltam ao menu
+  - L abre o Leaderboard (os 10 melhores); ENTER, ESC ou L voltam ao menu
   - I liga ou desliga os "zumbis inteligentes" (extra opcional, começa desligado)
   - M liga ou muta o som (a opção aparece no menu como "Som: LIGADO" ou "Som: MUTADO")
-- Vitória ou derrota: ENTER volta ao menu
+- Vitória: digite até 3 iniciais (letras) e ENTER para entrar no ranking, BACKSPACE apaga e ESC pula. Depois,
+  e na derrota, ENTER volta ao menu
 
 ## Regras do jogo
 - Começa com 3 vidas, 0 pontos, carga vazia e na fase 1.
@@ -64,11 +66,11 @@ normalmente, apenas sem esse som.
 - Tempo esgotado: -1 vida e a fase recomeça (kits no chão, portões abertos, tempo cheio), voltando
   à pontuação de quando a fase começou (sem o -50 da colisão).
 - Prioridade no mesmo quadro: tempo esgotado, depois contato, depois coleta ou entrega, depois evacuação.
-- Zerar as vidas é derrota. Concluir o último mapa é vitória. Vidas e pontos passam de uma fase para a outra.
+- Zerar as vidas é derrota. Concluir o último mapa é vitória, e então o jogador pode registrar a pontuação no ranking. Vidas e pontos passam de uma fase para a outra.
 
 ## Mapas
-A pasta traz 3 mapas, usados em sequência: mapa1.txt (150 s, 5 zumbis, 7 portões), mapa2.txt (240 s,
-2 zumbis, 4 portões) e mapa3.txt (120 s, 6 zumbis, 10 portões). O jogo funciona com qualquer quantidade
+A pasta traz 3 mapas, usados em sequência: mapa1.txt (240 s, 2 zumbis, 4 portões), mapa2.txt (150 s,
+5 zumbis, 7 portões) e mapa3.txt (120 s, 6 zumbis, 10 portões). O jogo funciona com qualquer quantidade
 de mapas consecutivos: ao concluir o mapaN.txt ele tenta abrir o mapa(N+1).txt, e se não existir a partida
 foi vencida. Sem o mapa1.txt aparece uma mensagem de erro e o jogo não começa.
 
@@ -91,14 +93,15 @@ redimensionada ou maximizada: o jogo acompanha sem distorcer, com faixas pretas 
   com o topo em amarelo) e estado dos portões.
 
 ## Telas e laço principal
-O programa abre no menu e tem as telas de menu, como jogar, jogo, vitória e derrota. A leitura do teclado e
+O programa abre no menu e tem as telas de menu, como jogar, leaderboard, jogo, iniciais, vitória e derrota. A leitura do teclado e
 o desenho acontecem a cada quadro, sem esperas; movimentos, portões e cronômetro usam o tempo decorrido
 entre quadros (GetFrameTime), e o menu pausa toda a simulação sem descontar o tempo parado.
 Ordem de cada atualização: portões, movimentos, contato, tempo esgotado ou colisão, coleta/entrega e evacuação.
 
 ### Tela Como jogar
 No menu, a tecla H abre uma tela com o objetivo, os controles, as regras de coleta e entrega, as velocidades
-do entregador por carga, zumbis, portões, pontuação, vidas, tempo, fases e a legenda do mapa.
+do entregador por carga, zumbis, portões, pontuação, vidas, tempo, fases, o ranking (iniciais após a vitória,
+Top 10 e tecla L do menu) e a legenda do mapa.
 Ela não afeta a partida em andamento.
 
 ## Salvar e carregar
@@ -129,11 +132,19 @@ Pela tecla M do menu o som pode ser mutado (efeitos e músicas); a opção vale 
 gravada no save.
 Os nomes e os volumes ficam no topo de src/audio.c. Fonte dos sons: PREENCHER (autor e link).
 
+### Ranking (Leaderboard)
+Ao vencer o último mapa o jogador digita até 3 iniciais e a pontuação entra na lista dos 10 melhores, que aparece
+na tela de vitória, com a colocação destacada, e também no menu pela tecla L. O ranking fica em ranking.txt, um
+arquivo texto criado ao lado do executável (uma linha por entrada: iniciais e pontos); sem o arquivo, a lista
+começa vazia. Se não for possível gravar, o jogo avisa e continua. A derrota não entra no ranking.
+
 ### Visual
-Zumbis e portões desenhados com formas simples, em vez de círculos e quadrados.
+Zumbis desenhados de pé, com paletó rasgado, gravata, olhos esbugalhados e pernas que alternam ao andar.
+Portões entre dois pilares: abertos mostram a grade levantada e a passagem verde; fechados, a grade de ferro
+com cadeado e luz vermelha.
 
 ## Organização dos arquivos
-Código em src/, mapas na raiz, sons em audio/ e testes em testes/.
+Código em src/, mapas e ranking.txt na raiz, sons em audio/ e testes em testes/.
 * ajuda.c, ajuda.h - Maria Luisa (tela Como jogar)
 * audio.c, audio.h - Miguel (efeitos sonoros e músicas das fases)
 * carregar.c - Maria Luisa (carregar o save com validação)
@@ -144,9 +155,10 @@ Código em src/, mapas na raiz, sons em audio/ e testes em testes/.
 * jogo.c, jogo.h - Maria Luisa (ciclo de vida da partida e sequência de fases)
 * kits.c, kits.h - Thales (coleta, entrega e pilha)
 * main.c - Pedro Lucas (laço principal e telas)
-* mapa.c, mapa.h - Maria Luisa (leitura e validação do mapa)
+* mapa.c, mapa.h - Thales (leitura e validação do mapa)
 * menu.c, menu.h, menu_acoes.c - Miguel (menu)
 * portao.c, portao.h - Pedro Lucas (ciclo dos portões)
+* ranking.c, ranking.h, ranking_tela.c, ranking_tela.h - Thales (ranking e leaderboard)
 * render.c, render.h - Pedro Lucas (desenho do mapa e do HUD)
 * salvar.c - Miguel (gravação do save)
 * save.h - Maria Luisa (formato do save)
