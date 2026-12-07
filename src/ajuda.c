@@ -62,6 +62,7 @@ void ajuda_desenhar(void)
     y = tecla("TAB", "abrir o menu (o jogo pausa)", COL_ESQ, y);
     y = tecla("ENTER", "voltar ao menu na vitoria ou derrota", COL_ESQ, y);
     y = tecla("M (no menu)", "som ligado ou mutado", COL_ESQ, y);
+    y = tecla("L (no menu)", "Leaderboard: os 10 melhores", COL_ESQ, y);
     y = linha("Com varias teclas: cima > baixo > esquerda > direita.", COL_ESQ, y);
 
     y = titulo("Coletar e entregar", COL_ESQ, y + 8);
@@ -96,9 +97,10 @@ void ajuda_desenhar(void)
     y = linha("Se o tempo acabar: perde 1 vida e a fase recomeca com", COL_DIR, y);
     y = linha("a pontuacao de quando voce entrou (sem os -50).", COL_DIR, y);
 
-    y = titulo("Fases", COL_DIR, y + 14);
-    y = linha("Ao sair, a proxima fase comeca. Zerou os mapas: vitoria!", COL_DIR, y);
-    y = linha("Zerou as vidas: derrota. No menu, S salva e C carrega.", COL_DIR, y);
+    y = titulo("Fases e ranking", COL_DIR, y + 14);
+    y = linha("Ao sair, a proxima fase comeca. Zerou as vidas: derrota.", COL_DIR, y);
+    y = linha("Zerou os mapas: vitoria! Digite ate 3 iniciais (ENTER confirma,", COL_DIR, y);
+    y = linha("ESC pula) e a pontuacao entra no Top 10, que o menu mostra com L.", COL_DIR, y);
 
     /* legenda do mapa, na base da tela */
     int ly = 790;
